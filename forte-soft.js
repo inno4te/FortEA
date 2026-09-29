@@ -57,7 +57,60 @@
     });
   }
 
-  function init() { mountSwitch(); wireFeedback(); }
+
+  /* ---- scroll: keep anchored headings clear of the sticky header ----
+     The header height changes with viewport and with the collapse below,
+     so it is measured rather than assumed. ---- */
+  function stickyStack() {
+    var h = 0;
+    var bars = document.querySelectorAll(
+      "#top-fixed-group, .site-switcher-group, .site-nav, .topbar, .tabnav"
+    );
+    Array.prototype.forEach.call(bars, function (el) {
+      var cs = getComputedStyle(el);
+      if (cs.position !== "sticky" && cs.position !== "fixed") return;
+      var r = el.getBoundingClientRect();
+      if (r.top <= 4 && r.height > 0) h = Math.max(h, r.top + r.height);
+    });
+    return Math.round(h);
+  }
+
+  function syncScrollPadding() {
+    var h = stickyStack();
+    document.documentElement.style.setProperty("--sticky-h", (h + 12) + "px");
+  }
+
+  /* On a phone the network strip scrolls away once you are reading, giving
+     back roughly a fifth of the screen. It comes straight back at the top. */
+  function wireCollapse() {
+    var group = document.querySelector(".site-switcher-group, #top-fixed-group");
+    var last = 0, ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY || 0;
+        if (group) group.classList.toggle("is-scrolled", y > 90);
+        document.body.classList.toggle("fs-scrolled", y > 90);
+        if (Math.abs(y - last) > 40) { syncScrollPadding(); last = y; }
+        ticking = false;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", syncScrollPadding);
+    window.addEventListener("orientationchange", function () {
+      setTimeout(syncScrollPadding, 250);
+    });
+    onScroll();
+  }
+
+  function init() {
+    mountSwitch();
+    wireFeedback();
+    wireCollapse();
+    syncScrollPadding();
+    setTimeout(syncScrollPadding, 400);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

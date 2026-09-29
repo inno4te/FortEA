@@ -828,3 +828,402 @@ h1,h2,h3,h4,h5,.brand-mark,.country-name,.pop-live,.pop-rate .n,
   color:var(--muted) !important;
 }
 .lc-label .dot, .live-cell .dot, .c-tagline .dot{background:var(--muted) !important;}
+
+/* ===================================================================
+   TYPOGRAPHY & SCROLL — authoritative pass
+   Poppins carries tall ascenders and deep descenders, so every heading
+   needs a line box larger than the old dark theme allowed. Nothing here
+   constrains a text box below its natural height.
+   =================================================================== */
+
+/* ---------- SCROLL ---------- */
+html{
+  scroll-behavior:smooth;
+  /* set from the measured sticky header by forte-soft.js; this is the floor */
+  scroll-padding-top:var(--sticky-h, 96px);
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+
+/* The sticky stack must never eat more than a sliver of a phone screen. */
+@media (max-width:820px){
+  /* The network switcher scrolls away; only the working bar stays. */
+  .site-switcher{position:static !important;}
+  .site-switcher-group{position:sticky; top:0;}
+  .site-switcher-group.is-scrolled .site-switcher{
+    display:none !important;
+  }
+  .topbar, .site-nav{padding:6px 0 !important;}
+  .topbar-inner, .nav-inner{padding-top:6px !important; padding-bottom:6px !important;}
+}
+/* Landscape phones: nothing sticks at all, the screen is too short. */
+@media (max-height:520px) and (orientation:landscape){
+  .site-switcher-group, .topbar, .site-nav, .tabnav, .site-switcher{
+    position:static !important;
+  }
+  html{scroll-padding-top:12px;}
+}
+
+/* ---------- HEADINGS ---------- */
+h1, h2, h3, h4, h5,
+.hero h1, .country-name, .c-name, .brand-mark, .pop-live{
+  font-family:var(--display) !important;
+  color:var(--text) !important;
+  text-wrap:balance;
+  overflow-wrap:break-word;
+  hyphens:manual;
+}
+
+h1{
+  font-weight:600 !important;
+  font-size:clamp(30px, 6vw, 46px) !important;
+  line-height:1.16 !important;
+  letter-spacing:-0.022em !important;
+  padding-bottom:0.08em;          /* room for descenders */
+  margin-bottom:0.35em;
+}
+h2{
+  font-weight:600 !important;
+  font-size:clamp(22px, 3.4vw, 30px) !important;
+  line-height:1.3 !important;
+  letter-spacing:-0.014em !important;
+  padding-bottom:0.1em;
+  margin-bottom:0.5em;
+}
+h3{
+  font-weight:600 !important;
+  font-size:clamp(18px, 2.4vw, 21px) !important;
+  line-height:1.38 !important;
+  letter-spacing:-0.008em !important;
+  margin-bottom:0.45em;
+}
+h4{
+  font-weight:600 !important;
+  font-size:16px !important;
+  line-height:1.45 !important;
+  letter-spacing:0 !important;
+  margin-bottom:0.4em;
+}
+h5{
+  font-weight:600 !important;
+  font-size:12.5px !important;
+  line-height:1.5 !important;
+  letter-spacing:0.11em !important;
+  text-transform:uppercase;
+  color:var(--muted) !important;
+}
+
+/* Section headings inside an entry carry their icon on the same baseline. */
+.section-block h2{
+  display:flex; align-items:flex-start; gap:11px;
+  font-size:clamp(19px, 2.6vw, 23px) !important;
+  line-height:1.34 !important;
+}
+.section-block h2 svg{
+  width:20px; height:20px; flex:none;
+  margin-top:0.24em; color:var(--accent);
+}
+
+/* The page title block breathes. */
+.detail-header h1, .c-hero h1, .hero h1{
+  margin-bottom:0.3em;
+  padding-bottom:0.1em;
+}
+.country-name{
+  font-weight:600 !important;
+  font-size:19px !important;
+  line-height:1.32 !important;
+  letter-spacing:-0.01em;
+  padding-bottom:0.06em;
+}
+
+/* ---------- BODY COPY ---------- */
+p, li, .bullets li, .prose p, .lede, .hero-lede{
+  font-family:var(--body) !important;
+  font-weight:400;
+  line-height:1.68 !important;
+  letter-spacing:0.002em;
+}
+p{margin-bottom:1em;}
+p:last-child{margin-bottom:0;}
+
+/* A comfortable measure — long lines are the other half of hard scrolling. */
+.section-block p, .section-block li, .bullets li, .prose p,
+.skip-note, .sources-box, .pop-src, .section-note, .abstract-box p,
+.paper-section p, .callout p, .p-intro{
+  max-width:68ch;
+}
+.hero-lede, .lede{max-width:60ch; line-height:1.62 !important;}
+
+/* Bold means bold — the surface is low contrast, so weight does the work. */
+strong, b, .mark, mark{
+  font-weight:600 !important;
+  color:var(--text) !important;
+}
+.mark, mark{color:var(--accent) !important; font-weight:600 !important;}
+.bullets li strong, .section-block strong{font-weight:600 !important;}
+
+/* Bulleted facts get air between them so the eye can find the next one. */
+.bullets{display:grid !important; gap:17px !important;}
+.bullets li{
+  padding-left:20px; line-height:1.68 !important;
+  max-width:68ch;
+}
+.bullets li::before{top:0.62em;}
+
+/* Numerals stay aligned and confident wherever they appear. */
+.num, .v, .cs-value, .ccc-pop, .lc-value, .hero-stat .n, .sr-value, .sv,
+.pop-live, .pop-rate .n, .pop-stat .n, .country-card .cc-pop b{
+  font-family:var(--display) !important;
+  font-weight:600 !important;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-0.015em;
+  line-height:1.2 !important;
+  padding-bottom:0.04em;
+}
+.pop-live{
+  font-size:clamp(32px, 8.5vw, 54px) !important;
+  line-height:1.14 !important;
+  letter-spacing:-0.025em;
+}
+
+/* Uppercase labels need letter-spacing to stay legible at small sizes. */
+.eyebrow, .section-label, .sec-label, .co-label, .cs-label, .l,
+.pop-cap, .pop-rate .u, .pop-stat .l, .country-region-tag, .lc-label,
+.hero-stat .l, .detail-meta strong, th{
+  font-weight:600 !important;
+  letter-spacing:0.12em !important;
+  line-height:1.5 !important;
+}
+
+/* ---------- PHONE TYPE ---------- */
+@media (max-width:640px){
+  h1{font-size:clamp(27px, 7.6vw, 34px) !important; line-height:1.18 !important;}
+  h2{font-size:21px !important; line-height:1.32 !important;}
+  .section-block h2{font-size:19px !important;}
+  h3{font-size:17.5px !important;}
+  p, li, .bullets li{font-size:16px !important; line-height:1.66 !important;}
+  .bullets{gap:15px !important;}
+  .section-block p, .section-block li, .bullets li{max-width:none;}
+  .detail-header h1{font-size:30px !important;}
+}
+
+/* The working bar keeps its own soft edge once the strip above is gone. */
+.site-switcher-group.is-scrolled .topbar,
+body.fs-scrolled .site-nav{
+  box-shadow:0 8px 18px -12px var(--lo) !important;
+}
+
+/* index.html and business-plans use #top-fixed-group for the same stack. */
+@media (max-width:820px){
+  #top-fixed-group.is-scrolled .site-switcher,
+  body.fs-scrolled #top-fixed-group .site-switcher{display:none !important;}
+}
+
+/* ===================================================================
+   READING DETAIL — icon alignment, bullets, contents list
+   =================================================================== */
+
+/* The old skin drew a gradient rule beside each block; the surface
+   carries that job now, so it goes. */
+.section-block::before, .sections::before, .biblical-block::before{
+  display:none !important; content:none !important;
+}
+
+/* Icon sits with the heading, not adrift from it. */
+.section-block h2 svg{margin-right:0 !important;}
+.section-block h2{gap:12px !important;}
+
+/* Bullets you can actually see, on the baseline of the first line. */
+.bullets li::before{
+  width:7px; height:7px; top:0.58em;
+  background:var(--accent) !important;
+  box-shadow:none !important;
+  opacity:.55;
+}
+.bullets li{padding-left:22px;}
+
+/* Contents list: a readable index, and chips rather than a wall on phones. */
+.toc-item{
+  font-size:14.5px !important;
+  line-height:1.45 !important;
+  color:var(--text) !important;
+  padding:10px 13px;
+}
+.toc-item svg{width:16px; height:16px; opacity:.5; color:var(--accent);}
+.toc-item.active{font-weight:600;}
+.toc-item.active svg{opacity:1;}
+
+@media (max-width:900px){
+  .detail-body .toc{
+    display:flex !important; flex-wrap:wrap; gap:8px !important;
+    padding:12px !important;
+  }
+  .detail-body .toc .toc-item{
+    flex:0 1 auto; width:auto;
+    padding:9px 13px !important;
+    border-radius:var(--r-pill);
+    box-shadow:var(--sh-out-sm);
+    font-size:13.5px !important;
+    min-height:40px;
+  }
+  .detail-body .toc .toc-item svg{display:none;}
+  .detail-body .toc .toc-item.active{box-shadow:var(--sh-in); color:var(--accent) !important;}
+}
+
+/* The tradition note reads as an aside, not a headline. */
+.section-note{
+  font-style:normal !important;
+  color:var(--muted) !important;
+  line-height:1.6 !important;
+  padding:14px 16px !important;
+  margin-bottom:18px;
+}
+
+/* Sources close the entry quietly. */
+.sources-box{line-height:1.7 !important; padding:18px 20px !important;}
+.sources-box strong{display:block; margin-bottom:6px;}
+
+/* ===================================================================
+   FINAL TYPE POLISH
+   =================================================================== */
+
+/* Centred intros keep a readable measure instead of running edge to edge. */
+.section-head p, .clock-summary p, .cover p, #app .hero .hero-lede,
+.hero.centered p{
+  max-width:64ch;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+.section-head h2, .section-head h1{margin-bottom:0.45em;}
+.section-head{margin-bottom:34px;}
+
+/* Breadcrumbs and back links read as UI, not as tracked-out labels. */
+.breadcrumb, .tb-back, .co-label{
+  letter-spacing:0.06em !important;
+  font-size:12.5px !important;
+  font-weight:600 !important;
+  text-transform:uppercase;
+  color:var(--muted) !important;
+}
+.breadcrumb{cursor:pointer; display:inline-block; margin-bottom:14px;}
+.breadcrumb:hover{color:var(--accent) !important;}
+
+/* Links inside running text carry weight, not decoration. */
+.section-block a, .prose a, p a, li a{
+  font-weight:500;
+  color:var(--accent) !important;
+  text-underline-offset:3px;
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-decoration-color:color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.section-block a:hover, p a:hover{text-decoration-color:var(--accent);}
+
+/* Quotes and callouts get a clear voice of their own. */
+.pullquote, .quote-block, blockquote{
+  font-family:var(--display) !important;
+  font-weight:500 !important;
+  font-size:clamp(17px,2.2vw,20px) !important;
+  line-height:1.5 !important;
+  letter-spacing:-0.01em;
+  color:var(--text) !important;
+}
+.callout, .gold-callout, .alert-callout, .critique-box{
+  line-height:1.65 !important;
+}
+.callout strong, .gold-callout strong, .alert-callout strong{
+  display:block; margin-bottom:5px; color:var(--text) !important;
+}
+
+/* Trim the dead air the old dark theme left between blocks. */
+.leak-diagram{margin-bottom:0 !important;}
+.section-head + *, .clock-summary{margin-top:0;}
+.hero + section, section + section{padding-top:clamp(34px,5vw,60px) !important;}
+
+@media (max-width:640px){
+  .section-head{margin-bottom:24px;}
+  .section-head p, .clock-summary p{max-width:none;}
+}
+
+/* ===================================================================
+   LAST PASS — badges, subtitles, document blocks
+   =================================================================== */
+
+/* Badges and tags are pressed chips, never colour blocks. */
+.ic-badge, .tag, .r-tag, .c-tag, .ph-tag, .map-tag, .form-tag,
+.country-region-tag, .region-tab .count, .cb-label{
+  background:var(--surface) !important;
+  box-shadow:var(--sh-in) !important;
+  color:var(--muted) !important;
+  border-radius:var(--r-pill) !important;
+  padding:5px 12px !important;
+  display:inline-block;
+  font-weight:600 !important;
+  letter-spacing:0.06em !important;
+  white-space:nowrap;
+}
+.country-region-tag{box-shadow:none !important; padding:0 !important; background:none !important;}
+
+/* Subtitles carry the page, so they read in the text colour, upright. */
+.subtitle, .c-tagline, .p-subhead, .doc-meta, .ec-title{
+  font-style:normal !important;
+  color:var(--muted) !important;
+  font-family:var(--body) !important;
+  font-weight:500 !important;
+  letter-spacing:0 !important;
+}
+.subtitle{
+  font-size:clamp(16px,2.1vw,19px) !important;
+  line-height:1.55 !important;
+  max-width:60ch;
+  margin-bottom:26px;
+}
+
+/* Document blocks: the label sits above its text, not in a wide empty column. */
+.abstract-box, .gold-callout, .alert-callout, .callout, .critique-box{
+  display:block !important;
+  padding:22px 24px !important;
+}
+.ab-label, .ac-label, .gc-label, .co-label, .sec-label{
+  display:block; margin-bottom:10px;
+  color:var(--accent) !important;
+}
+.doc-meta{display:grid; gap:12px; max-width:760px;}
+.doc-meta > *{padding:14px 18px !important;}
+
+/* Headings that share a row with a badge stay on one baseline. */
+.ic-top, .region-title, .cc-head, .p-head-left, .c-head-left, .ccc-head{
+  display:flex !important; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.ic-top h4, .region-title h3{margin-bottom:0 !important; flex:1 1 auto;}
+
+/* Section label above a block of cards. */
+.section-label{
+  display:block; margin-bottom:18px;
+  color:var(--muted) !important;
+}
+
+/* A two-line display title needs the extra leading that one line does not. */
+h1{line-height:1.2 !important; padding-bottom:0.14em;}
+.cover h1, .subtitle + *{margin-top:0;}
+@media (max-width:640px){ h1{line-height:1.22 !important;} }
+
+/* Auto-centring belongs to centred section intros only — a paragraph
+   inside a panel stays left-aligned against its own edge. */
+.abstract-box p, .callout p, .gold-callout p, .alert-callout p,
+.critique-box p, .doc-meta p, .cover .abstract-box p, .sources-box p{
+  margin-left:0 !important;
+  margin-right:0 !important;
+  max-width:72ch;
+}
+.abstract-box p{font-size:15.5px !important; line-height:1.7 !important; color:var(--text) !important;}
+
+/* Long chips wrap rather than push the page sideways. */
+.map-tag, .ph-tag, .r-tag{white-space:normal !important;}
+.map-strip{display:flex; flex-wrap:wrap; gap:10px;}
+.map-strip .map-tag{flex:0 1 auto; max-width:100%;}
+
+/* Nothing may push the page sideways. `clip` is used rather than `hidden`
+   because `hidden` on the root would break position:sticky. */
+html{overflow-x:clip;}
+body{overflow-x:clip;}
