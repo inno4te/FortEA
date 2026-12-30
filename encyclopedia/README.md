@@ -31,9 +31,9 @@ and daily life; notable people; and places to know.
 
 ## Deeper country data and street maps
 
-- **Every country:** a country profile (climate, terrain, highest and lowest points, natural resources and hazards, peoples, languages, religions, national symbols, anthem, flag, legal system and economy) from the CIA World Factbook, plus time zones and driving side.
+- **Every country:** a country profile from the current CIA World Factbook (population, median age, life expectancy, literacy, largest urban areas, climate, terrain, highest and lowest points, resources, peoples, languages, religions, national symbols, anthem, flag, World Heritage Sites, GDP per person, exports and trade partners, electricity and internet access), plus time zones and driving side.
 - **GPS and street maps:** coordinates for every capital and main city, a zoomable OpenStreetMap street map on each country page, a terrain layer, a full-screen map (`#/streets`) with "Where am I?", and street-map links from the kingdoms gallery. Cities are also in the search.
-- **Standout facts:** written facts for all 55 African countries, plus facts worked out from the data for every country (largest, smallest, most neighbours, longest coast, highest point, doubly landlocked, time zones and more).
+- **Standout facts:** written facts for all 55 African countries, plus facts worked out from the data for every country (largest, most populous, most neighbours, longest coast, highest point, largest urban area, doubly landlocked, time zones and more).
 
 ## Works on every device
 

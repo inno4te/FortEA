@@ -13,7 +13,7 @@ for peoples and dates for early states are rounded estimates.
 | Map paths (`data/geo.js`) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m via `world-atlas` | Public domain (package ISC) |
 | Flags (`flags/`) | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
 | Public holidays (`data/holidays.js`) | [date-holidays](https://github.com/commenthol/date-holidays) | ISC code, CC BY-SA 4.0 data |
-| Country profiles (`data/profiles/`): climate, terrain, elevation, resources, peoples, religions, symbols, economy | [CIA World Factbook](https://www.cia.gov/the-world-factbook/), 2015 edition, via `factbook.json`; code links via `world-factbook` | Public domain (link table MIT) |
+| Country profiles (`data/profiles/`): climate, terrain, elevation, resources, peoples, religions, symbols, economy | [CIA World Factbook](https://www.cia.gov/the-world-factbook/), as published in September 2026, via the [factbook/factbook.json](https://github.com/factbook/factbook.json) repository (figures mostly 2023 to 2025); code links via `world-factbook` | Public domain, repository CC0 (link table MIT) |
 | Cities and GPS coordinates (`data/cities.js`, `data/profiles/`) | [GeoNames](https://www.geonames.org/) via `all-the-cities` | CC BY 4.0 (package MIT) |
 | Time zones (`data/profiles/`) | `countries-and-timezones` | MIT |
 | Map widget (`vendor/leaflet/`) | [Leaflet](https://leafletjs.com/) 1.9.4 | BSD-2-Clause |

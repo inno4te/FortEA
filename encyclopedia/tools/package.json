@@ -19,6 +19,7 @@
     "all-the-cities": "^3.1.0",
     "countries-and-timezones": "^3.13.0",
     "factbook.json": "^1.0.0",
+    "he": "^1.2.0",
     "world-factbook": "^1.1.0"
   }
 }

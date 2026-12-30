@@ -137,7 +137,7 @@
         "<li><b>Map boundaries</b>: Natural Earth 1:50m, public domain, via the world-atlas package (ISC). Boundaries are shown for reference only and imply no position on disputed territory. Somaliland is drawn as part of Somalia and Western Sahara separately, following the African Union's membership.</li>" +
         "<li><b>Flags</b>: flag-icons by Lipis, MIT licence. National flags themselves are generally in the public domain.</li>" +
         "<li><b>Public holidays</b>: date-holidays, ISC code licence, data under CC BY-SA 4.0.</li>" +
-        "<li><b>Country profiles</b>: CIA World Factbook, 2015 edition (public domain): climate, terrain, elevation, resources, peoples, religions, national symbols and economy.</li>" +
+        "<li><b>Country profiles</b>: CIA World Factbook as published in September 2026 (public domain), with figures mostly from 2023 to 2025: population, life expectancy, climate, terrain, elevation, resources, peoples, religions, national symbols, World Heritage Sites, trade and economy.</li>" +
         "<li><b>Cities and GPS coordinates</b>: GeoNames, via the all-the-cities package (CC BY 4.0).</li>" +
         "<li><b>Time zones</b>: countries-and-timezones (MIT).</li>" +
         "<li><b>African population baselines</b>: World Bank Open Data (CC BY 4.0), with UN DESA World Population Prospects for Western Sahara.</li></ul>" +

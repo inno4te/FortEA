@@ -269,7 +269,7 @@
     if (sec) sec.addEventListener("click", function () { setTimeout(function () { if (sm) sm.resize(); }, 50); });
   }
 
-  var PROF_GROUPS = [["geo", "Land and climate"], ["people", "People"], ["state", "State and symbols"], ["econ", "Economy (around 2015)"]];
+  var PROF_GROUPS = [["geo", "Land and climate"], ["people", "People"], ["state", "State and symbols"], ["econ", "Economy and infrastructure"]];
   function fillProfile(root, c, P) {
     var body = root.querySelector("#profBody"), list = root.querySelector("#standoutList"), note = root.querySelector("#standoutNote");
     if (P && P.tz && P.tz.length) { var tz = root.querySelector("#tzRow"); tz.hidden = false; tz.querySelector(".fv").textContent = P.tz.map(function (z) { return "UTC" + z.replace(":00", "").replace(/([+-])0(\d)/, "$1$2").replace("+00", "±0"); }).join(", "); }
@@ -297,7 +297,8 @@
       if (!rows.length) return;
       h += '<div class="sub-h">' + g[1] + '</div><div class="prof-grid">' + rows.map(function (r) { return '<div class="prof-row"><div class="fk">' + esc(r[0]) + '</div><div class="fv">' + esc(r[1]) + "</div></div>"; }).join("") + "</div>";
     });
-    h += '<p class="src-note">From the CIA World Factbook, 2015 edition, which is in the public domain. Figures in brackets give the year they refer to. Some details, such as government type or exports, may have changed since; the live panels above are more current.</p>';
+    var d = fb.date && /^\d{4}-\d{2}-\d{2}$/.test(fb.date) ? new Date(fb.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : fb.date;
+    h += '<p class="src-note">From the CIA World Factbook (public domain), as published on ' + esc(d || "") + '. Each figure gives the year it refers to in brackets. The World Bank panel above is fetched live and may be newer.</p>';
     body.innerHTML = h;
   }
   function rmToc(root, key) { var t = root.querySelector('.toc-item[data-target="sec-' + key + '"]'); if (t) t.remove(); }
