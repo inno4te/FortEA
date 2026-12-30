@@ -120,6 +120,11 @@
     scale:     '<path d="M12 4 L12 20"/><path d="M5 20 L19 20"/><path d="M4 8 L20 8"/><path d="M4 8 L1.5 14 L6.5 14 Z"/><path d="M20 8 L17.5 14 L22.5 14 Z"/>',
     calendar:  '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10 L21 10 M8 3 L8 7 M16 3 L16 7"/>',
     photo:     '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17 L9 13 L13 16 L16 13 L21 17"/>',
+    home:      '<path d="M3 11 L12 4 L21 11"/><path d="M5 10 L5 20 L19 20 L19 10"/><path d="M10 20 L10 14 L14 14 L14 20"/>',
+    menu:      '<path d="M4 7 L20 7 M4 12 L20 12 M4 17 L20 17"/>',
+    close:     '<path d="M6 6 L18 18 M18 6 L6 18"/>',
+    text:      '<path d="M4 18 L9 6 L14 18"/><path d="M5.8 14 L12.2 14"/><path d="M15 18 L18 11 L21 18"/><path d="M16 16 L20 16"/>',
+    list:      '<path d="M9 6 L20 6 M9 12 L20 12 M9 18 L20 18"/><circle cx="5" cy="6" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="18" r="1" fill="currentColor"/>',
     book:      '<path d="M4 4 L10 4 C 11 4, 12 5, 12 6 L12 20 C 12 19, 11 18, 10 18 L4 18 Z"/><path d="M20 4 L14 4 C 13 4, 12 5, 12 6 L12 20 C 12 19, 13 18, 14 18 L20 18 Z"/>'
   };
   FEA.icon = function (name, cls) {
@@ -136,10 +141,21 @@
     var parts = raw.split("/").filter(Boolean).map(decodeURIComponent);
     return { name: parts[0] || "home", parts: parts.slice(1), q: q };
   };
-  var NAV = [
-    ["home", "Home"], ["africa", "Africa"], ["world", "World"], ["atlas", "Atlas"], ["timeline", "Timeline"],
-    ["peoples", "Peoples"], ["kingdoms", "Kingdoms"], ["games", "Games"], ["almanac", "Almanac"], ["compare", "Compare"]
+  /* Five groups keep the menus short; each group lists its pages. */
+  var GROUPS = [
+    { key: "home", label: "Home", icon: "home", href: "#/" },
+    { key: "countries", label: "Countries", icon: "globe", items: [
+      ["africa", "Africa", "55 nations in depth, by region"], ["world", "World", "Every country and territory"],
+      ["compare", "Compare", "Two countries side by side"], ["almanac", "Almanac", "Rankings and tables"]] },
+    { key: "map", label: "Map", icon: "pin", href: "#/atlas" },
+    { key: "learn", label: "Learn", icon: "book", items: [
+      ["timeline", "Timeline", "From the first humans to today"], ["peoples", "Peoples & languages", "Communities and language families"],
+      ["kingdoms", "Kingdoms & empires", "Three thousand years of states"], ["sources", "Sources", "Data and licences"]] },
+    { key: "games", label: "Games", icon: "game", href: "#/games" }
   ];
+  var ROUTE_GROUP = { home: "home", africa: "countries", world: "countries", country: "countries", compare: "countries", almanac: "countries",
+    atlas: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games" };
+  FEA.GROUPS = GROUPS;
   FEA.cleanup = [];
   function render() {
     FEA.cleanup.forEach(function (f) { try { f(); } catch (e) {} });
@@ -149,11 +165,16 @@
     if (r.name === "region") r = { name: "africa", parts: r.parts, q: r.q }; // older links
     var root = document.getElementById("app");
     var fn = ROUTES[r.name] || ROUTES.home;
-    document.querySelectorAll(".fea-nav a").forEach(function (a) {
-      var on = a.getAttribute("data-nav") === r.name || (r.name === "country" && a.getAttribute("data-nav") === (FEA.INDEX[r.parts[0]] && FEA.INDEX[r.parts[0]].au ? "africa" : "world"));
+    var grp = ROUTE_GROUP[r.name] || "home";
+    document.querySelectorAll("[data-group]").forEach(function (a) {
+      var on = a.getAttribute("data-group") === grp;
       a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    document.querySelectorAll("[data-page]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-page") === r.name); });
+    if (FEA.closeMenus) FEA.closeMenus();
     window.scrollTo(0, 0);
+    root.setAttribute("tabindex", "-1");
     try { fn(root, r); } catch (e) { root.innerHTML = '<div class="wrap pad"><h2>Something went wrong</h2><p>' + esc(e.message) + "</p></div>"; console.error(e); }
     var c = r.name === "country" && INDEX[r.parts[0]];
     document.title = (c ? c.name + " · " : (r.name !== "home" ? r.name.charAt(0).toUpperCase() + r.name.slice(1) + " · " : "")) + "Forte EA, Encyclopedia Africa & the World";
@@ -222,29 +243,158 @@
   FEA.wireSearch = wireSearch;
 
   /* ---------- shell ---------- */
+  /* ---------- display settings: text size and contrast ---------- */
+  var DISPLAY_KEY = "fea-display";
+  function loadDisplay() { try { return JSON.parse(localStorage.getItem(DISPLAY_KEY)) || {}; } catch (e) { return {}; } }
+  function applyDisplay(d) {
+    var root = document.documentElement;
+    root.style.setProperty("--fea-zoom", String(d.zoom || 1));
+    if (d.contrast) root.setAttribute("data-contrast", "high"); else root.removeAttribute("data-contrast");
+  }
+  FEA.display = loadDisplay();
+  applyDisplay(FEA.display);
+  function setDisplay(patch) {
+    Object.keys(patch).forEach(function (k) { FEA.display[k] = patch[k]; });
+    try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(FEA.display)); } catch (e) {}
+    applyDisplay(FEA.display);
+    document.querySelectorAll("[data-zoom]").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-zoom") === (FEA.display.zoom || 1))); });
+    document.querySelectorAll("[data-contrast-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!FEA.display.contrast)); });
+  }
+  function displayControls() {
+    var z = FEA.display.zoom || 1;
+    return '<div class="disp"><div class="disp-row"><span class="disp-l">Text size</span><div class="seg" role="group" aria-label="Text size">' +
+      [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]].map(function (o) { return '<button type="button" data-zoom="' + o[0] + '" aria-pressed="' + (o[0] === z) + '">' + o[1] + "</button>"; }).join("") +
+      '</div></div><div class="disp-row"><span class="disp-l">High contrast</span><button type="button" class="switch" data-contrast-toggle aria-pressed="' + (!!FEA.display.contrast) + '"><span></span><b class="sr">High contrast</b></button></div>' +
+      '<div class="disp-row"><span class="disp-l">Light or dark</span><button type="button" class="btn-soft sm" data-theme-toggle>Switch</button></div></div>';
+  }
+  function wireDisplay(scope) {
+    scope.querySelectorAll("[data-zoom]").forEach(function (b) { b.onclick = function () { setDisplay({ zoom: +b.getAttribute("data-zoom") }); }; });
+    scope.querySelectorAll("[data-contrast-toggle]").forEach(function (b) { b.onclick = function () { setDisplay({ contrast: !FEA.display.contrast }); }; });
+    scope.querySelectorAll("[data-theme-toggle]").forEach(function (b) { b.onclick = function () { var t = document.querySelector(".fs-theme"); if (t) t.click(); }; });
+  }
+
+  /* ---------- shell: one slim bar, grouped menus, bottom tabs on phones ---------- */
   function buildShell() {
     var root = document.getElementById("app");
-    var group = document.createElement("div");
-    group.className = "site-switcher-group";
-    group.innerHTML =
-      '<div class="site-switcher"><div class="site-switcher-inner"><span class="sw-label">ForTe Network:</span>' +
-      '<a href="../index.html">📊 ForTe Economics ↗</a><span class="sw-sep">·</span>' +
-      '<a class="active" href="#/">📖 Encyclopedia Africa &amp; the World</a></div></div>' +
-      '<div class="topbar"><div class="topbar-inner">' +
-        '<a class="brand" href="#/"><span class="brand-mark">Forte <em>EA</em></span><span class="brand-sub">Encyclopedia Africa &amp; the World</span></a>' +
-        '<div class="search-box">' + FEA.icon("search", "search-icon") +
-          '<input id="searchInput" type="search" placeholder="Search 250 countries, kingdoms, peoples, events…" autocomplete="off" aria-label="Search the encyclopedia" />' +
+    var header = document.createElement("header");
+    header.className = "fea-header";
+    var desktopNav = GROUPS.map(function (g) {
+      if (!g.items) return '<a class="fea-top" href="' + g.href + '" data-group="' + g.key + '">' + g.label + "</a>";
+      return '<div class="fea-dd" data-dd="' + g.key + '"><button type="button" class="fea-top" data-group="' + g.key + '" aria-expanded="false" aria-haspopup="true">' + g.label + ' <span class="caret" aria-hidden="true">▾</span></button>' +
+        '<div class="fea-dd-menu" role="menu">' + g.items.map(function (it) { return '<a role="menuitem" href="#/' + it[0] + '" data-page="' + it[0] + '"><b>' + it[1] + "</b><span>" + it[2] + "</span></a>"; }).join("") + "</div></div>";
+    }).join("");
+    header.innerHTML =
+      '<a class="skip-link" href="#app">Skip to content</a>' +
+      '<div class="site-switcher fea-switcher"><div class="site-switcher-inner"><span class="sw-label">ForTe Network:</span>' +
+        '<a href="../index.html">📊 ForTe Economics ↗</a><span class="sw-sep">·</span>' +
+        '<a class="active" href="#/">📖 Encyclopedia Africa &amp; the World</a></div></div>' +
+      '<div class="fea-bar"><div class="fea-bar-inner">' +
+        '<a class="brand" href="#/" aria-label="Forte EA home"><span class="brand-mark">Forte <em>EA</em></span><span class="brand-sub">Encyclopedia Africa &amp; the World</span></a>' +
+        '<nav class="fea-nav" aria-label="Main menu">' + desktopNav + "</nav>" +
+        '<div class="search-box fea-search">' + FEA.icon("search", "search-icon") +
+          '<input id="searchInput" type="search" placeholder="Search countries, kingdoms, peoples…" autocomplete="off" aria-label="Search the encyclopedia" />' +
           '<div class="search-results" id="searchResults"></div></div>' +
-      "</div>" +
-      '<nav class="fea-nav" aria-label="Sections"><div class="fea-nav-inner">' +
-        NAV.map(function (n) { return '<a href="#/' + (n[0] === "home" ? "" : n[0]) + '" data-nav="' + n[0] + '">' + n[1] + "</a>"; }).join("") +
-      "</div></nav></div>";
-    root.parentNode.insertBefore(group, root);
-    wireSearch(group.querySelector("#searchInput"), group.querySelector("#searchResults"), 10, true);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); group.querySelector("#searchInput").focus(); }
+        '<div class="fea-dd fea-disp-dd" data-dd="display"><button type="button" class="icon-btn" aria-label="Display settings" aria-expanded="false" aria-haspopup="true">' + FEA.icon("text") + '</button><div class="fea-dd-menu right">' + displayControls() + "</div></div>" +
+        '<button type="button" class="icon-btn fea-search-btn" aria-label="Search" aria-expanded="false">' + FEA.icon("search") + "</button>" +
+        '<button type="button" class="icon-btn fea-menu-btn" aria-label="Open menu" aria-expanded="false">' + FEA.icon("menu") + "</button>" +
+      "</div></div>";
+    root.parentNode.insertBefore(header, root);
+
+    /* drawer for phones and tablets */
+    var drawer = document.createElement("div");
+    drawer.className = "fea-drawer";
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.innerHTML = '<div class="fea-scrim" data-close></div><aside class="fea-sheet" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="sheet-head"><span class="brand-mark">Forte <em>EA</em></span><button type="button" class="icon-btn" data-close aria-label="Close menu">' + FEA.icon("close") + "</button></div>" +
+      '<div class="sheet-body">' + GROUPS.map(function (g) {
+        if (!g.items) return '<a class="sheet-link" href="' + g.href + '" data-group="' + g.key + '">' + FEA.icon(g.icon) + g.label + "</a>";
+        return '<div class="sheet-group" id="sheet-' + g.key + '"><div class="sheet-h">' + FEA.icon(g.icon) + g.label + "</div>" +
+          g.items.map(function (it) { return '<a class="sheet-sub" href="#/' + it[0] + '" data-page="' + it[0] + '"><b>' + it[1] + "</b><span>" + it[2] + "</span></a>"; }).join("") + "</div>";
+      }).join("") +
+      '<div class="sheet-h">' + FEA.icon("text") + "Display</div>" + displayControls() +
+      '<a class="sheet-link small" href="../index.html">📊 ForTe Economics ↗</a></div></aside>';
+    document.body.appendChild(drawer);
+
+    /* bottom tab bar for phones */
+    var tabs = document.createElement("nav");
+    tabs.className = "fea-tabs";
+    tabs.setAttribute("aria-label", "Sections");
+    tabs.innerHTML = GROUPS.map(function (g) {
+      return g.items
+        ? '<button type="button" class="fea-tab" data-group="' + g.key + '" data-sheet="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + g.label + "</span></button>"
+        : '<a class="fea-tab" href="' + g.href + '" data-group="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + g.label + "</span></a>";
+    }).join("");
+    document.body.appendChild(tabs);
+
+    /* back to top */
+    var top = document.createElement("button");
+    top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top"); top.innerHTML = "↑";
+    top.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
+    document.body.appendChild(top);
+    function setH() { document.documentElement.style.setProperty("--hdr-h", header.offsetHeight + "px"); }
+    window.addEventListener("scroll", function () {
+      top.classList.toggle("show", window.scrollY > 700);
+      var sc = window.scrollY > 10;
+      if (sc !== header.classList.contains("scrolled")) { header.classList.toggle("scrolled", sc); setH(); }
+    }, { passive: true });
+    window.addEventListener("resize", setH);
+    setH();
+
+    /* wiring */
+    var search = header.querySelector(".fea-search"), input = header.querySelector("#searchInput");
+    wireSearch(input, header.querySelector("#searchResults"), 10, true);
+    function openDrawer(section) {
+      drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); document.body.classList.add("no-scroll");
+      header.querySelector(".fea-menu-btn").setAttribute("aria-expanded", "true");
+      drawer.querySelectorAll(".sheet-group").forEach(function (g) { g.classList.toggle("focus", !!section && g.id === "sheet-" + section); });
+      var tgt = section && drawer.querySelector("#sheet-" + section);
+      setTimeout(function () { (tgt ? tgt.querySelector("a") : drawer.querySelector(".sheet-head button")).focus(); if (tgt) tgt.scrollIntoView({ block: "nearest" }); }, 30);
+    }
+    function closeMenus() {
+      drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); document.body.classList.remove("no-scroll");
+      header.querySelector(".fea-menu-btn").setAttribute("aria-expanded", "false");
+      header.querySelectorAll(".fea-dd").forEach(function (d) { d.classList.remove("open"); var b = d.querySelector("button"); if (b) b.setAttribute("aria-expanded", "false"); });
+      search.classList.remove("open"); header.querySelector(".fea-search-btn").setAttribute("aria-expanded", "false");
+    }
+    FEA.closeMenus = closeMenus;
+    header.querySelector(".fea-menu-btn").onclick = function () { if (drawer.classList.contains("open")) closeMenus(); else openDrawer(null); };
+    header.querySelector(".fea-search-btn").onclick = function () {
+      var open = !search.classList.contains("open"); closeMenus();
+      if (open) { search.classList.add("open"); this.setAttribute("aria-expanded", "true"); setTimeout(function () { input.focus(); }, 20); }
+    };
+    drawer.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeMenus; });
+    drawer.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(closeMenus, 0); });
+    tabs.querySelectorAll("[data-sheet]").forEach(function (b) { b.onclick = function () { openDrawer(b.getAttribute("data-sheet")); }; });
+    header.querySelectorAll(".fea-dd").forEach(function (d) {
+      var btn = d.querySelector("button");
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = !d.classList.contains("open"); closeMenus();
+        if (open) { d.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+      });
+      d.addEventListener("keydown", function (e) {
+        var links = Array.prototype.slice.call(d.querySelectorAll(".fea-dd-menu a, .fea-dd-menu button"));
+        var i = links.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); if (!d.classList.contains("open")) btn.click(); (links[i + 1] || links[0]).focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); (links[i - 1] || links[links.length - 1]).focus(); }
+        else if (e.key === "Escape") { closeMenus(); btn.focus(); }
+      });
+      d.querySelector(".fea-dd-menu").addEventListener("click", function (e) { if (e.target.closest("a")) closeMenus(); e.stopPropagation(); });
     });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".fea-dd")) header.querySelectorAll(".fea-dd.open").forEach(function () { closeMenus(); }); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMenus();
+      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); if (getComputedStyle(search).display === "none") header.querySelector(".fea-search-btn").click(); else input.focus(); }
+    });
+    wireDisplay(header); wireDisplay(drawer);
   }
+
+  /* Load an extra data file once, on demand. */
+  var NEED = {};
+  FEA.need = function (src) {
+    if (!NEED[src]) NEED[src] = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    return NEED[src];
+  };
 
   FEA.footer = function () {
     return '<footer class="site-footer"><div class="wrap">' +
@@ -255,6 +405,9 @@
   FEA.start = function () {
     buildSearch();
     buildShell();
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    }
     window.addEventListener("hashchange", render);
     render();
   };

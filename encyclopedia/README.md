@@ -29,6 +29,16 @@ Nigeria, Ghana, the DRC, Egypt, Tunisia, Kenya, Ethiopia, Zambia and South Afric
 extra chapters on peoples and languages; land, climate and wildlife; economy; food, music
 and daily life; notable people; and places to know.
 
+## Works on every device
+
+- **Five menus:** Home, Countries (Africa, World, Compare, Almanac), Map, Learn (Timeline, Peoples, Kingdoms, Sources) and Games.
+- **Phones:** one slim top bar with search and a menu button, and a tab bar at the bottom within thumb reach. The Countries and Learn tabs open a slide-out menu.
+- **Country pages:** an "On this page" strip that stays at the top, sections that fold on small screens, "Open all sections", and buttons to the previous and next country.
+- **Accessibility:** text size (four steps), high contrast, clear keyboard focus, a skip link, keyboard-friendly menus, and a list version of every map (the ☰ button on the map).
+- **Light and offline:** holidays load only when a country page needs them, and `sw.js` saves the app on the device after the first visit so it keeps working on a weak connection. It can be added to a phone's home screen (`manifest.webmanifest`). Live figures still need a connection.
+
+When you change any file listed in `sw.js`, raise its `VERSION` so devices fetch the new copy.
+
 ## Staying current
 
 - **Live panels** read the World Bank, Wikidata and Wikipedia directly from the visitor's
