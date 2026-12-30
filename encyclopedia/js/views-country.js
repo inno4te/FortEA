@@ -338,7 +338,7 @@
       el.innerHTML = keys.map(function (i) {
         var v = d.latest[i.key];
         return '<div class="ind" data-k="' + i.key + '"><div class="ind-v">' + L.format(v.value, i.fmt) + '</div><div class="ind-l">' + i.label + '</div><div class="ind-y">' + v.year + "</div></div>";
-      }).join("") + '<p class="src-note ind-note">World Bank Open Data (CC BY 4.0), most recent year available for each figure, read on ' + d.fetched + ".</p>";
+      }).join("") + '<p class="src-note ind-note">World Bank Open Data (CC BY 4.0), most recent year available for each figure, read on ' + d.fetched + '. <a href="#/afya/live?c=' + c.id + '">Health figures for ' + FEA.esc(c.name) + ' in Afya (Health) →</a></p>';
       var wp = root.querySelector("#wbPop"); if (wp && d.latest.pop) wp.innerHTML = FEA.fmt(d.latest.pop.value) + ' <span class="muted">(' + d.latest.pop.year + ")</span>";
       var sel = root.querySelector("#chartSel");
       sel.innerHTML = keys.filter(function (i) { return d.series[i.key].length > 3; }).map(function (i) { return '<option value="' + i.key + '">' + i.label + "</option>"; }).join("");
