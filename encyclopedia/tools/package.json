@@ -3,7 +3,11 @@
   "private": true,
   "type": "module",
   "description": "Regenerates the open datasets bundled with Forte EA",
-  "scripts": { "build": "node build-data.mjs" },
+  "scripts": {
+    "build": "node build-data.mjs && node build-profiles.mjs",
+    "build:data": "node build-data.mjs",
+    "build:profiles": "node build-profiles.mjs"
+  },
   "dependencies": {
     "d3-geo": "^3.1.2",
     "date-holidays": "^3.40.1",
@@ -11,6 +15,11 @@
     "topojson-client": "^3.1.0",
     "topojson-simplify": "^3.0.3",
     "world-atlas": "^2.0.2",
-    "world-countries": "^5.1.0"
+    "world-countries": "^5.1.0",
+    "all-the-cities": "^3.1.0",
+    "countries-and-timezones": "^3.13.0",
+    "factbook.json": "^1.0.0",
+    "he": "^1.2.0",
+    "world-factbook": "^1.1.0"
   }
 }

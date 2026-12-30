@@ -29,6 +29,12 @@ Nigeria, Ghana, the DRC, Egypt, Tunisia, Kenya, Ethiopia, Zambia and South Afric
 extra chapters on peoples and languages; land, climate and wildlife; economy; food, music
 and daily life; notable people; and places to know.
 
+## Deeper country data and street maps
+
+- **Every country:** a country profile from the current CIA World Factbook (population, median age, life expectancy, literacy, largest urban areas, climate, terrain, highest and lowest points, resources, peoples, languages, religions, national symbols, anthem, flag, World Heritage Sites, GDP per person, exports and trade partners, electricity and internet access), plus time zones and driving side.
+- **GPS and street maps:** coordinates for every capital and main city, a zoomable OpenStreetMap street map on each country page, a terrain layer, a full-screen map (`#/streets`) with "Where am I?", and street-map links from the kingdoms gallery. Cities are also in the search.
+- **Standout facts:** written facts for all 55 African countries, plus facts worked out from the data for every country (largest, most populous, most neighbours, longest coast, highest point, largest urban area, doubly landlocked, time zones and more).
+
 ## Works on every device
 
 - **Five menus:** Home, Countries (Africa, World, Compare, Almanac), Map, Learn (Timeline, Peoples, Kingdoms, Sources) and Games.

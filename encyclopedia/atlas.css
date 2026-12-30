@@ -562,3 +562,55 @@ main#app { overflow: visible !important; overflow-x: clip !important; }
 .disp .seg { flex-wrap: nowrap !important; }
 .disp .btn-soft { width: auto !important; min-height: 38px !important; padding: 8px 16px !important; flex: none; }
 .disp-l { white-space: nowrap; }
+
+/* ---------- standout facts ---------- */
+.standout { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.standout li { position: relative; padding: 16px 18px 16px 46px; border-radius: 16px; box-shadow: var(--sh-out-sm); line-height: 1.5; font-size: 15px; }
+.standout li::before { content: "★"; position: absolute; left: 16px; top: 15px; color: var(--gold-2); font-size: 17px; }
+.standout li.sf-c::before { content: "◆"; color: var(--accent); font-size: 13px; top: 18px; }
+
+/* ---------- street map ---------- */
+.street-map { height: 420px; border-radius: 18px; box-shadow: var(--sh-in); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; z-index: 0; }
+.street-map.sm-ready { display: block; }
+.sm-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.city-list { display: grid; gap: 8px; }
+.city-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; box-shadow: var(--sh-out-sm); }
+.cr-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cr-g { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; width: 100%; }
+.cr-p { color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+.cr-a { display: flex; gap: 6px; }
+.btn-soft.sm, .cr-a .btn-soft { padding: 7px 14px !important; font-size: 13px !important; min-height: 36px !important; width: auto !important; }
+.sm-page .sm-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 18px; padding-bottom: 12px; }
+.sm-title { display: flex; align-items: center; gap: 14px; }
+.sm-title h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); }
+.sm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sm-actions .btn-soft, .sm-back { width: auto !important; }
+.sm-full { height: calc(100vh - var(--hdr-h, 70px) - 150px); min-height: 380px; margin: 0 22px; border-radius: 18px; overflow: hidden; box-shadow: var(--sh-in); z-index: 0; }
+.sm-gps { color: #666; font-size: 12px; }
+.kg-map { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13.5px; }
+.ft-by { font-weight: 600; }
+@media (max-width: 760px) {
+  .street-map { height: 340px; }
+  .city-row { grid-template-columns: 1fr auto; }
+  .cr-p { grid-column: 1; grid-row: 2; }
+  .cr-a { grid-row: 1 / span 2; grid-column: 2; }
+  .sm-full { margin: 0 8px; height: calc(100vh - 56px - 66px - 190px); min-height: 320px; }
+  .sm-page .sm-bar { padding-left: 12px; padding-right: 12px; }
+}
+
+/* keep the site-wide styles out of the map widget */
+.leaflet-container img { box-shadow: none !important; border-radius: 0 !important; max-width: none !important; }
+.leaflet-container a, .leaflet-container button { min-height: 0 !important; }
+.leaflet-control-layers-toggle { width: 40px !important; height: 40px !important; }
+.leaflet-control-zoom a { width: 34px !important; height: 34px !important; line-height: 34px !important; }
+.leaflet-container .leaflet-control-zoom a, .leaflet-container .leaflet-control-layers-toggle { box-shadow: none !important; }
+.leaflet-container { font: inherit; font-size: 13px; background: var(--surface); }
+.leaflet-popup-content { color: #222; }
+.leaflet-control-layers label { display: flex; align-items: center; gap: 6px; color: #222; }
+
+/* ---------- country profile ---------- */
+.prof-bg p { line-height: 1.65; }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.prof-row { padding: 12px 14px; border-radius: 14px; box-shadow: var(--sh-out-sm); }
+.prof-row .fk { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.prof-row .fv { font-size: 14.5px; line-height: 1.5; }
