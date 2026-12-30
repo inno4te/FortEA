@@ -47,6 +47,7 @@
           '<div class="hero-stat"><div class="n" id="heroPop">&mdash;</div><div class="l">Africans right now, projected</div></div>' +
         "</div>" +
       "</section>" +
+      '<section class="wrap econ-wrap">' + FEA.econBanner(null) + "</section>" +
       '<section class="wrap block"><div class="tiles">' + TILES.map(function (t) {
         return '<a class="tile" href="#/' + t[0] + '">' + FEA.icon(t[3], "tile-ic") + '<span class="t-h">' + t[1] + '</span><span class="t-p">' + t[2] + "</span></a>";
       }).join("") + "</div></section>" +
@@ -110,7 +111,8 @@
         '<div class="hero-stat"><div class="n">55</div><div class="l">Nations &amp; Territories</div></div>' +
         '<div class="hero-stat"><div class="n" id="heroPop">&mdash;</div><div class="l">People, live projection</div></div>' +
         '<div class="hero-stat"><div class="n" id="heroRate">&mdash;</div><div class="l">Added every hour</div></div>' +
-      "</div></section>";
+      "</div></section>" +
+      '<section class="wrap econ-wrap">' + FEA.econBanner(null) + "</section>";
     html += '<div class="region-rail"><div class="region-rail-inner">';
     html += '<button class="region-tab' + (!active ? " active" : "") + '" data-region="">All Regions <span class="count">' + FEA.AFRICA.length + "</span></button>";
     FEA.REGIONS.forEach(function (rg) { html += '<button class="region-tab' + (active === rg ? " active" : "") + '" data-region="' + rg + '">' + rg + ' <span class="count">' + (byRegion[rg] || []).length + "</span></button>"; });

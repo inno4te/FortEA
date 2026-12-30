@@ -40,6 +40,17 @@
   FEA.REGIONS = ["North Africa", "West Africa", "Central Africa", "East Africa", "Southern Africa"];
   FEA.CONTINENTS = ["Africa", "Asia", "Europe", "Americas", "Oceania", "Antarctica"];
   FEA.FEATURED = ["cameroon", "nigeria", "ghana", "drc", "egypt", "tunisia", "kenya", "ethiopia", "zambia", "south-africa"];
+  /* Links into the ForTe Economics report on the same site. */
+  var ECON_REGION = { "North Africa": "north", "West Africa": "west", "Central Africa": "central", "East Africa": "east", "Southern Africa": "south" };
+  FEA.econLink = function (c) {
+    if (c && FEA.ECON_KEY[c.id]) return { href: "../country.html?c=" + FEA.ECON_KEY[c.id], title: "Economic report: " + c.name, sub: "Wealth, extraction and policy in " + c.name + ", from ForTe Economics" };
+    if (c && c.au && ECON_REGION[c.region]) return { href: "../index.html#" + ECON_REGION[c.region], title: "Economics of " + c.region, sub: "How wealth leaves the region, in the ForTe Economics report" };
+    return { href: "../index.html", title: "ForTe Economics", sub: "The Africa Extraction Report: where Africa's wealth goes, and what it costs" };
+  };
+  FEA.econBanner = function (c) {
+    var e = FEA.econLink(c);
+    return '<a class="econ-banner" href="' + e.href + '"><span class="eb-ic" aria-hidden="true">📊</span><span class="eb-t"><b>' + FEA.esc(e.title) + '</b><span>' + FEA.esc(e.sub) + '</span></span><span class="eb-go" aria-hidden="true">Open ↗</span></a>';
+  };
   FEA.ECON_KEY = { cameroon: "cameroon", drc: "drc", nigeria: "nigeria", ghana: "ghana", egypt: "egypt", tunisia: "tunisia", kenya: "kenya", ethiopia: "ethiopia", zambia: "zambia", "south-africa": "southafrica" };
 
   FEA.LENSES = [
@@ -298,6 +309,7 @@
       '<div class="fea-bar"><div class="fea-bar-inner">' +
         '<a class="brand" href="#/" aria-label="Forte EA home"><span class="brand-mark">Forte <em>EA</em></span><span class="brand-sub">Encyclopedia Africa &amp; the World</span></a>' +
         '<nav class="fea-nav" aria-label="Main menu">' + desktopNav + "</nav>" +
+        '<a class="econ-pill" href="../index.html" title="ForTe Economics: The Africa Extraction Report"><span aria-hidden="true">📊</span><span class="ep-long">ForTe Economics</span><span class="ep-short">Economics</span></a>' +
         '<div class="search-box fea-search">' + FEA.icon("search", "search-icon") +
           '<input id="searchInput" type="search" placeholder="Search countries, kingdoms, peoples…" autocomplete="off" aria-label="Search the encyclopedia" />' +
           '<div class="search-results" id="searchResults"></div></div>' +
@@ -313,13 +325,13 @@
     drawer.setAttribute("aria-hidden", "true");
     drawer.innerHTML = '<div class="fea-scrim" data-close></div><aside class="fea-sheet" role="dialog" aria-modal="true" aria-label="Menu">' +
       '<div class="sheet-head"><span class="brand-mark">Forte <em>EA</em></span><button type="button" class="icon-btn" data-close aria-label="Close menu">' + FEA.icon("close") + "</button></div>" +
-      '<div class="sheet-body">' + GROUPS.map(function (g) {
+      '<div class="sheet-body"><a class="econ-banner sheet-econ" href="../index.html"><span class="eb-ic" aria-hidden="true">📊</span><span class="eb-t"><b>ForTe Economics</b><span>The Africa Extraction Report</span></span><span class="eb-go" aria-hidden="true">↗</span></a>' + GROUPS.map(function (g) {
         if (!g.items) return '<a class="sheet-link" href="' + g.href + '" data-group="' + g.key + '">' + FEA.icon(g.icon) + g.label + "</a>";
         return '<div class="sheet-group" id="sheet-' + g.key + '"><div class="sheet-h">' + FEA.icon(g.icon) + g.label + "</div>" +
           g.items.map(function (it) { return '<a class="sheet-sub" href="#/' + it[0] + '" data-page="' + it[0] + '"><b>' + it[1] + "</b><span>" + it[2] + "</span></a>"; }).join("") + "</div>";
       }).join("") +
       '<div class="sheet-h">' + FEA.icon("text") + "Display</div>" + displayControls() +
-      '<a class="sheet-link small" href="../index.html">📊 ForTe Economics ↗</a></div></aside>';
+      '</div></aside>';
     document.body.appendChild(drawer);
 
     /* bottom tab bar for phones */

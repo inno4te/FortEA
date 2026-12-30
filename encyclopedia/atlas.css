@@ -614,3 +614,28 @@ main#app { overflow: visible !important; overflow-x: clip !important; }
 .prof-row { padding: 12px 14px; border-radius: 14px; box-shadow: var(--sh-out-sm); }
 .prof-row .fk { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
 .prof-row .fv { font-size: 14.5px; line-height: 1.5; }
+
+/* ---------- links to ForTe Economics ---------- */
+.econ-pill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--accent) !important; text-decoration: none; box-shadow: var(--sh-out-sm); white-space: nowrap; flex: none; min-height: 40px; }
+.econ-pill:hover { box-shadow: var(--sh-in); }
+.econ-pill .ep-short { display: none; }
+.econ-banner { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 18px; box-shadow: var(--sh-out); color: var(--text); text-decoration: none; border-left: 5px solid var(--gold-2) !important; }
+.econ-banner:hover { box-shadow: var(--sh-in); }
+.eb-ic { font-size: 26px; flex: none; }
+.eb-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.eb-t b { font-size: 16.5px; color: var(--accent) !important; }
+.eb-t span { font-size: 13.5px; color: var(--muted); }
+.eb-go { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.econ-wrap { margin-top: 18px; margin-bottom: 18px; }
+.sheet-econ { margin: 4px 0 8px; padding: 14px 16px; }
+.btn-econ { color: var(--accent) !important; font-weight: 600; }
+@media (max-width: 1480px) { .econ-pill .ep-long { display: none; } .econ-pill .ep-short { display: inline; } }
+@media (max-width: 760px) {
+  .econ-pill { padding: 8px 12px; font-size: 13px; margin-left: auto; }
+  .fea-search-btn { margin-left: 0 !important; }
+  .econ-banner { padding: 14px 16px; gap: 12px; }
+  .eb-go { display: none; }
+}
+@media (max-width: 360px) { .econ-pill .ep-short { display: none; } }
+.econ-cx { max-width: 1180px; margin-left: auto; margin-right: auto; padding: 0 22px; }
+@media (max-width: 760px) { .econ-cx { padding: 0; } }
