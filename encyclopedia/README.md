@@ -29,6 +29,10 @@ Nigeria, Ghana, the DRC, Egypt, Tunisia, Kenya, Ethiopia, Zambia and South Afric
 extra chapters on peoples and languages; land, climate and wildlife; economy; food, music
 and daily life; notable people; and places to know.
 
+## World chat
+
+A chat page (`#/chat`) where people join with a name, a country and a language, find others by flag, talk in the World room, country rooms or one to one, and translate any message. It runs in preview mode until a free Supabase project is connected; see `chat/README.md`.
+
 ## Deeper country data and street maps
 
 - **Every country:** a country profile from the current CIA World Factbook (population, median age, life expectancy, literacy, largest urban areas, climate, terrain, highest and lowest points, resources, peoples, languages, religions, national symbols, anthem, flag, World Heritage Sites, GDP per person, exports and trade partners, electricity and internet access), plus time zones and driving side.

@@ -146,6 +146,7 @@
         "<li><b>Wikidata</b>: current heads of state and government, form of government, anthem and motto, CC0.</li>" +
         "<li><b>Wikipedia</b>: the overview paragraph on each country page, CC BY-SA 4.0, shown with a link to the article.</li>" +
         "<li><b>OpenStreetMap</b> street maps (map data ODbL, &copy; OpenStreetMap contributors) and OpenTopoMap terrain maps (CC BY-SA), shown with Leaflet (BSD-2).</li>" +
+        "<li><b>World chat</b>: messages are stored in the site's chat database; translations use your browser's own translator where available, or the MyMemory service, only when you ask for one.</li>" +
         "<li><b>Wikimedia Commons</b>: photographs, each shown with its author and licence; files without a free licence are left out.</li></ul>" +
       "<h2>Keeping it current</h2><p>Live panels refresh by themselves. The bundled files can be rebuilt at any time with <code>tools/build-data.mjs</code>; see <code>tools/README.md</code>. The Independence &amp; Modern Government lens is written prose and reflects reporting as of mid-2026, so the live leaders panel is the place to check who holds office today.</p>" +
       "<h2>Corrections</h2><p>This is a living reference. If something is wrong or missing, a correction with a source is always welcome.</p></section>" + FEA.footer();
