@@ -154,7 +154,7 @@
     { key: "games", label: "Games", icon: "game", href: "#/games" }
   ];
   var ROUTE_GROUP = { home: "home", africa: "countries", world: "countries", country: "countries", compare: "countries", almanac: "countries",
-    atlas: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games" };
+    atlas: "map", streets: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games" };
   FEA.GROUPS = GROUPS;
   FEA.cleanup = [];
   function render() {
@@ -193,6 +193,13 @@
       if (c.extra) FEA.EXTRA_SECTIONS.forEach(function (l) { (c.extra[l.key] || []).forEach(function (b) { addS(l.label, c.name, b.slice(0, 140), b, "#/country/" + c.id + "/" + l.key, 2); }); });
     });
     (window.FORTE_TIMELINE || []).forEach(function (e, i) { addS("Timeline", e.title, FEA.year(e.year) + " · " + e.text.slice(0, 110), e.title + " " + e.text, "#/timeline?e=" + i, 6); });
+    var CITIES = window.FORTE_CITIES || {};
+    Object.keys(CITIES).forEach(function (id) {
+      var c = INDEX[id]; if (!c) return;
+      CITIES[id].forEach(function (x) { if (!x[4]) addS("City", x[0], c.name + " · street map", x[0] + " " + c.name, FEA.streetLink(x[1], x[2], 13, x[0]) + "&c=" + id, 5); });
+    });
+    var FACTS = window.FORTE_FACTS || {};
+    Object.keys(FACTS).forEach(function (id) { var c = INDEX[id]; if (c) FACTS[id].forEach(function (f) { addS("Standout fact", c.name, f.slice(0, 140), f, "#/country/" + id + "/standout", 1); }); });
     (window.FORTE_PEOPLES || []).forEach(function (p) { addS("People", p.name, p.lang + " · " + p.where.map(function (i) { return INDEX[i] ? INDEX[i].name : i; }).join(", "), p.name + " " + (p.alt || "") + " " + p.lang + " " + p.text, "#/peoples?p=" + encodeURIComponent(p.id), 12); });
     (window.FORTE_KINGDOMS || []).forEach(function (k) { addS("Kingdom", k.name, FEA.year(k.start) + " to " + FEA.year(k.end) + " · " + k.region, k.name + " " + (k.alt || "") + " " + k.text + " " + (k.capital || ""), "#/kingdoms?k=" + encodeURIComponent(k.id), 12); });
   }
@@ -221,7 +228,7 @@
       if (!items.length) { box.classList.remove("open"); box.innerHTML = input.value.trim().length > 1 ? '<div class="sr-none">No matches yet. Try a country, kingdom, people or year.</div>' : ""; if (input.value.trim().length > 1) box.classList.add("open"); return; }
       box.innerHTML = items.map(function (r, i) {
         var m = r.href.match(/#\/country\/([^/]+)/);
-        var fl = (r.type === "Country" || r.type === "Capital") && m ? FEA.flag(m[1], "flag-xs", "") : '<span class="sr-ic">' + FEA.icon(r.type === "Timeline" ? "clock" : r.type === "People" ? "people" : r.type === "Kingdom" ? "kingdoms" : "book") + "</span>";
+        var fl = (r.type === "Country" || r.type === "Capital") && m ? FEA.flag(m[1], "flag-xs", "") : '<span class="sr-ic">' + FEA.icon(r.type === "Timeline" ? "clock" : r.type === "People" ? "people" : r.type === "Kingdom" ? "kingdoms" : r.type === "City" ? "pin" : r.type === "Standout fact" ? "star" : "book") + "</span>";
         return '<a class="sr-item' + (i === sel ? " sel" : "") + '" href="' + r.href + '">' + fl + '<span class="sr-main"><span class="sr-title">' + esc(r.title) +
           '</span><span class="sr-sub">' + esc(r.sub) + '</span></span><span class="sr-type">' + esc(r.type) + "</span></a>";
       }).join("");
@@ -399,6 +406,7 @@
   FEA.footer = function () {
     return '<footer class="site-footer"><div class="wrap">' +
       '<div>Forte EA, Encyclopedia Africa &amp; the World. A living reference; corrections and deeper sourcing welcome. <a href="#/sources">Sources, data and licences</a></div>' +
+      '<div class="ft-by">A free encyclopedia by Innocent Forteh</div>' +
       '<div>Built with IF Consulting · inno4te · Team21 Academy</div></div></footer>';
   };
 

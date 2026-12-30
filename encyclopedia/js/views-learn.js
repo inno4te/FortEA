@@ -103,7 +103,8 @@
         return '<article class="king" id="kk-' + k.id + '" data-id="' + k.id + '"><div class="kg-y">' + FEA.year(k.start) + " to " + FEA.year(k.end) + '</div><h3>' + esc(k.name) + "</h3>" + (k.alt ? '<div class="muted">' + esc(k.alt) + "</div>" : "") +
           '<div class="pp-meta"><span class="tag">' + esc(k.region) + "</span>" + (k.capital ? '<span class="tag tag-2">Capital: ' + esc(k.capital) + "</span>" : "") + "</div><p>" + esc(k.text) + "</p>" +
           (k.known && k.known.length ? '<div class="kg-k"><b>Remembered for:</b> ' + esc(k.known.join("; ")) + "</div>" : "") +
-          '<div class="chip-row">' + (k.where || []).map(FEA.chip).join("") + "</div></article>";
+          '<div class="chip-row">' + (k.where || []).map(FEA.chip).join("") + "</div>" +
+          (k.lat != null ? '<a class="kg-map" href="' + FEA.streetLink(k.lat, k.lng, 12, (k.capital || k.name)) + "&c=" + ((k.where || [])[0] || "") + '">' + FEA.icon("pin") + " " + esc(k.capital || k.name) + " on the street map · " + FEA.gps(k.lat, k.lng) + "</a>" : "") + "</article>";
       }).join("") + "</div></section>" + FEA.footer();
     var api = M.wire(root.querySelector("#kMap"), { onClick: function (id) { if (FEA.INDEX[id]) FEA.go("/country/" + id); } });
     var svg = root.querySelector("#kMap svg");
@@ -136,11 +137,15 @@
         "<li><b>Map boundaries</b>: Natural Earth 1:50m, public domain, via the world-atlas package (ISC). Boundaries are shown for reference only and imply no position on disputed territory. Somaliland is drawn as part of Somalia and Western Sahara separately, following the African Union's membership.</li>" +
         "<li><b>Flags</b>: flag-icons by Lipis, MIT licence. National flags themselves are generally in the public domain.</li>" +
         "<li><b>Public holidays</b>: date-holidays, ISC code licence, data under CC BY-SA 4.0.</li>" +
+        "<li><b>Country profiles</b>: CIA World Factbook, 2015 edition (public domain): climate, terrain, elevation, resources, peoples, religions, national symbols and economy.</li>" +
+        "<li><b>Cities and GPS coordinates</b>: GeoNames, via the all-the-cities package (CC BY 4.0).</li>" +
+        "<li><b>Time zones</b>: countries-and-timezones (MIT).</li>" +
         "<li><b>African population baselines</b>: World Bank Open Data (CC BY 4.0), with UN DESA World Population Prospects for Western Sahara.</li></ul>" +
       "<h2>Live data, fetched in your browser</h2><ul class=\"bullets\">" +
         "<li><b>World Bank Open Data API</b>: population, economy, health, education and infrastructure indicators, CC BY 4.0. Cached in your browser for a day.</li>" +
         "<li><b>Wikidata</b>: current heads of state and government, form of government, anthem and motto, CC0.</li>" +
         "<li><b>Wikipedia</b>: the overview paragraph on each country page, CC BY-SA 4.0, shown with a link to the article.</li>" +
+        "<li><b>OpenStreetMap</b> street maps (map data ODbL, &copy; OpenStreetMap contributors) and OpenTopoMap terrain maps (CC BY-SA), shown with Leaflet (BSD-2).</li>" +
         "<li><b>Wikimedia Commons</b>: photographs, each shown with its author and licence; files without a free licence are left out.</li></ul>" +
       "<h2>Keeping it current</h2><p>Live panels refresh by themselves. The bundled files can be rebuilt at any time with <code>tools/build-data.mjs</code>; see <code>tools/README.md</code>. The Independence &amp; Modern Government lens is written prose and reflects reporting as of mid-2026, so the live leaders panel is the place to check who holds office today.</p>" +
       "<h2>Corrections</h2><p>This is a living reference. If something is wrong or missing, a correction with a source is always welcome.</p></section>" + FEA.footer();

@@ -47,6 +47,8 @@
 
     /* --- facts --- */
     var p = FEA.popAt(c.id);
+    var cityList = (window.FORTE_CITIES || {})[c.id] || [];
+    var capCity = cityList.filter(function (x) { return x[4]; })[0] || null;
     var cur = (c.currencies || []).map(function (x) { return esc(x.name) + " (" + esc(x.code) + (x.symbol ? ", " + esc(x.symbol) : "") + ")"; }).join("; ");
     html += '<div class="cx-body"><nav class="toc" id="toc" aria-label="On this page"></nav><div class="sections">';
     toc.push(["facts", "Key facts", "table"]);
@@ -62,12 +64,33 @@
         factRow("Continent · region", esc(c.continent + (c.region ? " · " + c.region : ""))) +
         factRow("Calling code", esc(c.calling)) +
         factRow("Internet domain", esc(c.tld)) +
-        factRow("Coordinates", c.latlng ? c.latlng[0].toFixed(1) + "°" + (c.latlng[0] >= 0 ? "N" : "S") + ", " + Math.abs(c.latlng[1]).toFixed(1) + "°" + (c.latlng[1] >= 0 ? "E" : "W") : "") +
+        (capCity ? factRow("Capital GPS", '<a href="' + FEA.streetLink(capCity[1], capCity[2], 13, capCity[0]) + '&c=' + c.id + '">' + FEA.gps(capCity[1], capCity[2]) + "</a>") : "") +
+        factRow("Centre of country", c.latlng ? FEA.gps(c.latlng[0], c.latlng[1]) : "") +
+        '<div class="fact" id="tzRow" hidden><div class="fk">Time zones</div><div class="fv"></div></div>' +
+        '<div class="fact" id="driveRow" hidden><div class="fk">Traffic drives on the</div><div class="fv"></div></div>' +
         factRow("Name in French", esc(c.fr)) +
       "</div>" +
       (c.borders && c.borders.length ? '<div class="sub-h">Neighbours</div><div class="chip-row">' + c.borders.map(FEA.chip).join("") + "</div>" : '<div class="sub-h">Neighbours</div><p class="muted">No land borders.</p>') +
       '<div class="sub-h">Leaders and government <span class="src-tag">live · Wikidata</span></div><div id="leaders" class="facts"><p class="muted">Loading current leaders…</p></div>' +
     "</div>";
+
+    /* --- standout facts: written for Forte EA, plus facts worked out from the data --- */
+    var written = (c.extra && c.extra.facts) || (window.FORTE_FACTS || {})[c.id] || [];
+    toc.push(["standout", "Standout facts", "star"]);
+    html += '<div class="section-block standout-block" id="sec-standout"><h2>' + FEA.icon("star") + "Standout facts</h2>" +
+      '<ul class="standout" id="standoutList">' + written.map(function (b) { return '<li class="sf-w">' + esc(b) + "</li>"; }).join("") + "</ul>" +
+      '<p class="src-note" id="standoutNote">' + (written.length ? "Written for Forte EA. " : "") + "Facts worked out from the open data load below.</p></div>";
+
+    /* --- street map and GPS --- */
+    if (cityList.length || c.latlng) {
+      toc.push(["map", "Street map & GPS", "pin"]);
+      html += '<div class="section-block" id="sec-map"><h2>' + FEA.icon("pin") + 'Street map &amp; GPS <span class="src-tag">OpenStreetMap</span></h2>' +
+        '<div class="street-map" id="streetMap"><button type="button" class="btn-soft sm-load" id="smLoad">' + FEA.icon("pin") + " Show the street map</button></div>" +
+        '<div class="sm-links">' + (capCity ? '<a class="btn-soft" href="' + FEA.streetLink(capCity[1], capCity[2], 13, capCity[0]) + "&c=" + c.id + '">Full-screen map of ' + esc(capCity[0]) + "</a>" : "") +
+          (capCity ? '<a class="btn-soft" href="' + FEA.osmLink(capCity[1], capCity[2], 12) + '" target="_blank" rel="noopener">OpenStreetMap ↗</a>' : "") + "</div>" +
+        '<div class="sub-h">Main cities</div><div class="city-list" id="cityList">' + cityRows(cityList, c) + "</div>" +
+        '<p class="src-note">City coordinates and population figures from GeoNames (CC BY 4.0); population figures are approximate and often older than the latest census. Map data &copy; OpenStreetMap contributors (ODbL).</p></div>';
+    }
 
     /* --- overview (Wikipedia, live) --- */
     toc.push(["overview", "Overview & photos", "photo"]);
@@ -79,6 +102,10 @@
       (c.au && FEA.POP[c.id] ? popPanel(c) : "") +
       '<div id="ind" class="ind-grid"><p class="muted">Loading the latest World Bank figures…</p></div>' +
       '<div class="chart-box"><div class="chart-ctl"><select id="chartSel" class="input"></select></div><div id="chart"></div></div></div>';
+
+    /* --- country profile (CIA World Factbook, loaded on demand) --- */
+    toc.push(["profile", "Country profile", "land"]);
+    html += '<div class="section-block" id="sec-profile"><h2>' + FEA.icon("land") + 'Country profile <span class="src-tag">CIA World Factbook</span></h2><div id="profBody"><p class="muted">Loading the profile…</p></div></div>';
 
     /* --- the nine lenses --- */
     if (c.sections) {
@@ -96,9 +123,6 @@
         toc.push([sd.key, sd.label, sd.icon]);
         html += '<div class="section-block extra-block" id="sec-' + sd.key + '"><h2>' + FEA.icon(sd.icon) + sd.label + '</h2><ul class="bullets">' + arr.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
       });
-      if (c.extra.facts && c.extra.facts.length) {
-        html += '<div class="section-block dyk-block"><div class="dyk-h">Did you know?</div><ul class="bullets">' + c.extra.facts.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
-      }
     }
     /* --- peoples and kingdoms linked to this country --- */
     var peoples = (window.FORTE_PEOPLES || []).filter(function (x) { return x.where.indexOf(c.id) >= 0; });
@@ -135,6 +159,9 @@
     if (c.au && FEA.POP[c.id]) wirePop(root, c);
 
     loadLive(root, c);
+    FEA.need("data/profiles/" + c.id + ".js").then(function () { fillProfile(root, c, (window.FORTE_PROFILE || {})[c.id]); })
+      .catch(function () { fillProfile(root, c, null); });
+    wireStreetMap(root, c, cityList);
     FEA.need("data/holidays.js").then(function () {
       var H = window.FORTE_HOLIDAYS, hl = H && H.list[c.id], sec = root.querySelector("#sec-holidays");
       if (!sec) return;
@@ -203,6 +230,77 @@
       '<a class="pn-link" href="#/country/' + prev.id + '"><span class="pn-dir">‹ Previous in ' + esc(scope) + "</span><span class=\"pn-name\">" + FEA.flag(prev.id, "flag-xs") + " " + esc(prev.name) + "</span></a>" +
       '<a class="pn-link next" href="#/country/' + next.id + '"><span class="pn-dir">Next in ' + esc(scope) + " ›</span><span class=\"pn-name\">" + esc(next.name) + " " + FEA.flag(next.id, "flag-xs") + "</span></a></nav>";
   }
+
+  function cityRows(list, c) {
+    if (!list.length) return '<p class="muted">No city data for this entry.</p>';
+    return list.map(function (x, i) {
+      return '<div class="city-row"><div class="cr-n"><b>' + esc(x[0]) + "</b>" + (x[4] ? ' <span class="badge">Capital</span>' : "") +
+        '<span class="cr-g">' + FEA.gps(x[1], x[2]) + "</span></div>" +
+        '<div class="cr-p">' + (x[3] ? "about " + FEA.compact(x[3]) : "") + "</div>" +
+        '<div class="cr-a"><button type="button" class="btn-soft sm" data-city="' + i + '">Show</button><a class="btn-soft sm" href="' + FEA.streetLink(x[1], x[2], 14, x[0]) + "&c=" + c.id + '" aria-label="Full-screen map of ' + esc(x[0]) + '">⤢</a></div></div>';
+    }).join("");
+  }
+
+  function wireStreetMap(root, c, list) {
+    var box = root.querySelector("#streetMap"); if (!box) return;
+    var sm = null, loading = null;
+    var cap = list.filter(function (x) { return x[4]; })[0] || list[0];
+    function load() {
+      if (loading) return loading;
+      box.innerHTML = '<p class="muted sm-wait">Loading the street map…</p>';
+      var markers = list.map(function (x) { return { lat: x[1], lng: x[2], label: x[0], sub: (x[4] ? "Capital · " : "") + (x[3] ? "about " + FEA.fmt(x[3]) + " people" : ""), main: !!x[4] }; });
+      var centre = cap ? [cap[1], cap[2]] : c.latlng;
+      loading = FEA.streetMap(box, { lat: centre[0], lng: centre[1], zoom: cap ? 6 : 5, markers: markers, fit: markers.length > 1 }).then(function (m) { sm = m; box.querySelector(".sm-wait") && box.querySelector(".sm-wait").remove(); return m; })
+        .catch(function () { box.innerHTML = '<p class="muted">The street map could not load. Check your connection and try again.</p>'; loading = null; });
+      return loading;
+    }
+    var btn = root.querySelector("#smLoad"); if (btn) btn.onclick = load;
+    root.querySelector("#cityList").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-city]"); if (!b) return;
+      var x = list[+b.getAttribute("data-city")];
+      load().then(function (m) { if (m) { box.scrollIntoView({ behavior: "smooth", block: "center" }); m.fly(x[1], x[2], 13, x[0]); } });
+    });
+    /* load by itself once the section comes into view on a larger screen */
+    if ("IntersectionObserver" in window && !window.matchMedia("(max-width: 760px)").matches) {
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "200px" });
+      io.observe(box); FEA.cleanup.push(function () { io.disconnect(); });
+    }
+    var sec = root.querySelector("#sec-map .fold-btn");
+    if (sec) sec.addEventListener("click", function () { setTimeout(function () { if (sm) sm.resize(); }, 50); });
+  }
+
+  var PROF_GROUPS = [["geo", "Land and climate"], ["people", "People"], ["state", "State and symbols"], ["econ", "Economy (around 2015)"]];
+  function fillProfile(root, c, P) {
+    var body = root.querySelector("#profBody"), list = root.querySelector("#standoutList"), note = root.querySelector("#standoutNote");
+    if (P && P.tz && P.tz.length) { var tz = root.querySelector("#tzRow"); tz.hidden = false; tz.querySelector(".fv").textContent = P.tz.map(function (z) { return "UTC" + z.replace(":00", "").replace(/([+-])0(\d)/, "$1$2").replace("+00", "±0"); }).join(", "); }
+    if (P && P.drive) { var dr = root.querySelector("#driveRow"); dr.hidden = false; dr.querySelector(".fv").textContent = P.drive; }
+    if (list) {
+      var computed = (P && P.facts) || [];
+      list.insertAdjacentHTML("beforeend", computed.map(function (f) { return '<li class="sf-c">' + esc(f) + "</li>"; }).join(""));
+      var hasW = !!list.querySelector(".sf-w");
+      note.textContent = (hasW ? "The first facts were written for Forte EA. " : "") + (computed.length ? "The others are worked out from the CIA World Factbook, GeoNames and the country data." : "");
+      if (!list.children.length) root.querySelector("#sec-standout").remove(), rmToc(root, "standout");
+    }
+    if (!body) return;
+    if (!P || !P.fb) {
+      root.querySelector("#sec-profile").remove(); rmToc(root, "profile"); return;
+    }
+    var fb = P.fb, h = "";
+    if (fb.background) h += '<div class="prof-bg"><div class="sub-h">Background</div><p>' + esc(fb.background) + "</p></div>";
+    var elev = [];
+    if (fb.high) elev.push(["Highest point", fb.high]);
+    if (fb.low) elev.push(["Lowest point", fb.low]);
+    if (fb.mean) elev.push(["Average elevation", fb.mean]);
+    PROF_GROUPS.forEach(function (g) {
+      var rows = (fb.groups[g[0]] || []).slice();
+      if (g[0] === "geo") rows = rows.slice(0, 3).concat(elev, rows.slice(3));
+      if (!rows.length) return;
+      h += '<div class="sub-h">' + g[1] + '</div><div class="prof-grid">' + rows.map(function (r) { return '<div class="prof-row"><div class="fk">' + esc(r[0]) + '</div><div class="fv">' + esc(r[1]) + "</div></div>"; }).join("") + "</div>";
+    });
+    h += '<p class="src-note">From the CIA World Factbook, 2015 edition, which is in the public domain. Figures in brackets give the year they refer to. Some details, such as government type or exports, may have changed since; the live panels above are more current.</p>';
+    body.innerHTML = h;
+  }
+  function rmToc(root, key) { var t = root.querySelector('.toc-item[data-target="sec-' + key + '"]'); if (t) t.remove(); }
 
   function hlOne(c) { var h = {}; h[c.id] = "fm-sel"; (c.borders || []).forEach(function (b) { h[b] = "fm-nb"; }); return h; }
 
