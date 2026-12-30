@@ -16,6 +16,7 @@ for peoples and dates for early states are rounded estimates.
 | Country profiles (`data/profiles/`): climate, terrain, elevation, resources, peoples, religions, symbols, economy | [CIA World Factbook](https://www.cia.gov/the-world-factbook/), as published in September 2026, via the [factbook/factbook.json](https://github.com/factbook/factbook.json) repository (figures mostly 2023 to 2025); code links via `world-factbook` | Public domain, repository CC0 (link table MIT) |
 | Cities and GPS coordinates (`data/cities.js`, `data/profiles/`) | [GeoNames](https://www.geonames.org/) via `all-the-cities` | CC BY 4.0 (package MIT) |
 | Time zones (`data/profiles/`) | `countries-and-timezones` | MIT |
+| Chat client (`vendor/supabase/`) | [supabase-js](https://github.com/supabase/supabase-js) 2.121 | MIT |
 | Map widget (`vendor/leaflet/`) | [Leaflet](https://leafletjs.com/) 1.9.4 | BSD-2-Clause |
 | African population baselines (`data/population.js`) | World Bank Open Data; UN DESA WPP for Western Sahara | CC BY 4.0 |
 
@@ -29,6 +30,7 @@ African Union membership.
 | Indicators and time series | [World Bank Open Data API](https://datahelpdesk.worldbank.org/knowledgebase/topics/125589) | CC BY 4.0 |
 | Heads of state and government, form of government, anthem, motto | [Wikidata](https://www.wikidata.org/) | CC0 |
 | Overview paragraph | [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/) | CC BY-SA 4.0, linked to the article |
+| Chat translation | Browser built-in Translator where available, else [MyMemory](https://mymemory.translated.net/) | Message text is sent to the service only when a visitor asks for a translation |
 | Street maps | [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles | Map data ODbL, © OpenStreetMap contributors |
 | Terrain maps | [OpenTopoMap](https://opentopomap.org/) tiles | CC BY-SA |
 | Photographs | [Wikimedia Commons](https://commons.wikimedia.org/) | Per file; author and licence shown under each image; non-free files are excluded |

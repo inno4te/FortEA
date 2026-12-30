@@ -39,6 +39,7 @@
       '<div class="badges">' + badges.map(function (b) { return '<span class="badge">' + b + "</span>"; }).join("") + "</div>" +
       '<div class="cx-actions"><a class="btn-soft" href="#/games/quiz/' + c.id + '">' + FEA.icon("game") + " Test yourself</a>" +
         '<a class="btn-soft" href="#/compare/' + c.id + '">' + FEA.icon("scale") + " Compare</a>" +
+        '<a class="btn-soft" href="#/chat?c=' + c.id + '">' + FEA.icon("chat") + " Chat with people from here</a>" +
         '<a class="btn-soft btn-econ" href="' + FEA.econLink(c).href + '">' + FEA.icon("economy") + (FEA.ECON_KEY[c.id] ? " Economic report ↗" : " Economics ↗") + "</a>" +
         '<button type="button" class="btn-soft fold-all" id="foldAll">Open all sections</button>' +
       "</div></div>" +

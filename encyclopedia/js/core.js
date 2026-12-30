@@ -132,6 +132,7 @@
     calendar:  '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10 L21 10 M8 3 L8 7 M16 3 L16 7"/>',
     photo:     '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17 L9 13 L13 16 L16 13 L21 17"/>',
     home:      '<path d="M3 11 L12 4 L21 11"/><path d="M5 10 L5 20 L19 20 L19 10"/><path d="M10 20 L10 14 L14 14 L14 20"/>',
+    chat:      '<path d="M4 5 H20 V16 H10 L5 20 V16 H4 Z"/><path d="M8 10 H16 M8 13 H13"/>',
     menu:      '<path d="M4 7 L20 7 M4 12 L20 12 M4 17 L20 17"/>',
     close:     '<path d="M6 6 L18 18 M18 6 L6 18"/>',
     text:      '<path d="M4 18 L9 6 L14 18"/><path d="M5.8 14 L12.2 14"/><path d="M15 18 L18 11 L21 18"/><path d="M16 16 L20 16"/>',
@@ -162,10 +163,11 @@
     { key: "learn", label: "Learn", icon: "book", items: [
       ["timeline", "Timeline", "From the first humans to today"], ["peoples", "Peoples & languages", "Communities and language families"],
       ["kingdoms", "Kingdoms & empires", "Three thousand years of states"], ["sources", "Sources", "Data and licences"]] },
-    { key: "games", label: "Games", icon: "game", href: "#/games" }
+    { key: "games", label: "Games", icon: "game", href: "#/games" },
+    { key: "chat", label: "Chat", icon: "chat", href: "#/chat" }
   ];
   var ROUTE_GROUP = { home: "home", africa: "countries", world: "countries", country: "countries", compare: "countries", almanac: "countries",
-    atlas: "map", streets: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games" };
+    atlas: "map", streets: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games", chat: "chat" };
   FEA.GROUPS = GROUPS;
   FEA.cleanup = [];
   function render() {
