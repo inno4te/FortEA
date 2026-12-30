@@ -12,6 +12,7 @@
     ["timeline", "Timeline of history", "From the first humans to today, with Africa at the centre", "clock"],
     ["peoples", "Peoples & languages", "The communities, language families and cultures of Africa", "people"],
     ["kingdoms", "Kingdoms & empires", "Three thousand years of African states on one chart", "ancient"],
+    ["afya", "Afya: health & wellbeing", "Your body, health risks, African foods, habits and quizzes", "health"],
     ["games", "Learning games", "Flags, capitals, maps, history and more, at your own level", "game"],
     ["almanac", "Almanac & rankings", "Sort every country by size, people, income and more", "table"],
     ["compare", "Compare countries", "Two countries side by side, facts and trends", "scale"]

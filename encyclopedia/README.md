@@ -29,6 +29,10 @@ Nigeria, Ghana, the DRC, Egypt, Tunisia, Kenya, Ethiopia, Zambia and South Afric
 extra chapters on peoples and languages; land, climate and wildlife; economy; food, music
 and daily life; notable people; and places to know.
 
+## Afya: health & wellbeing
+
+A health section (`#/afya`, Afya is Swahili for health) adapted from the Team21 Health Platform (github.com/inno4te/health): body systems with key numbers and tips, health risks graded by IARC group, African foods and cooking methods, a daily habit tracker, natural remedies, a medicines guide without doses, eight quizzes, encouragement and sources. Illustrations (body map, sleep cycle, healthy plate, risk ladder) are inline SVG in `js/health.js`. Rebuild the data with `node tools/build-health.cjs <path-to-health-repo> data/health.js`.
+
 ## World chat
 
 A chat page (`#/chat`) where people join with a name, a country and a language, find others by flag, talk in the World room, country rooms or one to one, and translate any message. It runs in preview mode until a free Supabase project is connected; see `chat/README.md`.
