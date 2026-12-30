@@ -6,11 +6,37 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var esc = function (s) { return FEA.esc(s == null ? "" : String(s)); };
+  // Escape everything, then restore only plain emphasis tags that the source text uses.
+  var esc = function (s) {
+    return FEA.esc(s == null ? "" : String(s))
+      .replace(/&lt;(\/?)(strong|em|b|i)&gt;/g, "<$1$2>")
+      .replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  };
   /* the source data uses <strong> for emphasis; keep that and nothing else */
   function rich(s) { return esc(s).replace(/&lt;(\/?)strong&gt;/g, "<$1strong>"); }
   var H = null;
-  function load() { return H ? Promise.resolve(H) : FEA.need("data/health.js").then(function () { H = window.FEA_HEALTH; return H; }); }
+  function load() { return H ? Promise.resolve(H) : FEA.need("data/health.js").then(function () { H = window.FEA_HEALTH; addUpdates(H); return H; }); }
+
+  /* IARC evaluations published after the source platform was written (checked Dec 2026). */
+  function addUpdates(h) {
+    if (h._updated) return; h._updated = true;
+    var T = h.TOPICS, has = function (k, id) { return (T[k] || []).some(function (t) { return t.id === id; }); };
+    if (!has("environment", "talc")) T.environment.push({ id: "talc", name: "Talc", sub: "body and baby powders, some cosmetics, talc mining", iarc: "g2a", iarcLabel: "IARC Group 2A (2024)", blocks: [
+      { h: "What changed", p: "In July 2024 IARC moved talc to Group 2A, probably carcinogenic to humans, mainly because of limited evidence for ovarian cancer and strong evidence from laboratory studies." },
+      { h: "Where exposure happens", list: ["Mining, milling and processing talc, and making products that contain it", "Cosmetic and body powders, the best-documented source for most people", "Some foods, medicines and other consumer products, which are less well documented"] },
+      { h: "What you can do", p: "Choose talc-free powders, especially for use in the genital area, and keep powder away from babies' faces." }
+    ], cite: "IARC Monographs Vol. 136 (2024); IARC press release 352, 5 July 2024." });
+    if (!has("occupational", "acrylonitrile")) T.occupational.push({ id: "acrylonitrile", name: "Acrylonitrile", sub: "plastics, acrylic fibres, synthetic rubber; tobacco smoke", iarc: "g1", iarcLabel: "IARC Group 1 (2024)", blocks: [
+      { h: "What changed", p: "In July 2024 IARC moved acrylonitrile up to Group 1, carcinogenic to humans, based on sufficient evidence for lung cancer. Evidence for bladder cancer is limited." },
+      { h: "Where exposure happens", list: ["Factories that make acrylonitrile, acrylic fibres, plastics and synthetic rubber", "Cigarette smoke, including second-hand smoke", "Polluted outdoor air near industry"] },
+      { h: "What you can do", p: "Keep your home and car smoke-free, and at work ask about ventilation and protective equipment." }
+    ], cite: "IARC Monographs Vol. 136 (2024); IARC press release 352, 5 July 2024." });
+    if (!has("occupational", "gasoline")) T.occupational.push({ id: "gasoline", name: "Automotive Gasoline (Petrol)", sub: "fuel vapour and spills at pumps, garages and roadside sellers", iarc: "g1", iarcLabel: "IARC Group 1 (2025)", blocks: [
+      { h: "What changed", p: "In March 2025 IARC classified automotive gasoline as Group 1, carcinogenic to humans, with sufficient evidence for bladder cancer and acute myeloid leukaemia in adults. The fuel additives MTBE and ETBE are Group 2B." },
+      { h: "Where exposure happens", list: ["Fuel attendants, mechanics, tanker drivers and refinery workers", "Roadside fuel sellers who decant petrol by hand or by mouth siphoning", "Refuelling vapour and spills, and petrol used as a solvent for cleaning"] },
+      { h: "What you can do", p: "Never siphon fuel by mouth or wash hands or parts with petrol, stand back from the nozzle when refuelling, and store fuel outside living spaces." }
+    ], cite: "IARC Monographs Vol. 138 (2025); summary in The Lancet Oncology, 21 March 2025." });
+  }
 
   var SYS_ORDER = ["heart", "brain", "gut", "kidneys", "skin", "eyes", "sleep", "women", "men"];
   var SYS_COLOR = { heart: "#C0503A", brain: "#7A5AA6", gut: "#D2932E", kidneys: "#3E8E5E", skin: "#C77D5A", eyes: "#2F7DB8", sleep: "#4A5A9A", women: "#B4537A", men: "#2E6E8E" };
@@ -28,6 +54,8 @@
     ["medicines", "10", "Pharmacy", "Medicines Guide", "Common medicines used across Africa, Europe and the US: what they are for, brand names and the side effects to know.", "Open the medicine cabinet", "💊"],
     ["encourage", "11", "Faith", "Faith & Encouragement", "Scripture and reflection for hard seasons: fear, exhaustion, grief, hopelessness and uncertainty.", "Find encouragement", "🕊"]
   ];
+  var LIVE_TOOL = ["live", "12", "Live", "Health by Country, Live", "Life expectancy, child and maternal deaths, vaccination, clean water, doctors and health spending for any country, fetched fresh from the World Bank.", "See the latest figures", "📈"];
+  TOOLS.push(LIVE_TOOL);
   var SECTIONS = [["body", "Body systems", "", "🫀"]].concat(TOOLS.map(function (t) { return [t[0], t[3], t[4], t[6]]; }))
     .concat([["mine", "My health file", "Your saved entries, notes and tracker summary", "🗂️"], ["sources", "Sources & evidence", "The bodies and studies behind every claim", "📚"]]);
 
@@ -193,7 +221,7 @@
       "<h1>The science of <em>not</em> getting sick.</h1>" +
       '<p class="hx-lede">A free, evidence-based guide to staying healthy, written with Africa in mind: how your body works, what raises your risk, how to eat well with the foods you already know, and habits that add healthy years. Every claim is tied to a source such as the WHO or IARC.</p>' +
       '<div class="hx-ctas"><a class="btn-soft btn-primary" href="#/afya/library">Browse the library</a><a class="btn-soft" href="#/afya/tracker">Start tracking</a><a class="btn-soft" href="#/afya/community">Ask a question</a></div>' +
-      '<div class="hx-stats"><div><b>39</b><span>risk factors explained, graded by evidence</span></div><div><b>9</b><span>body systems, each with key numbers</span></div><div><b>8</b><span>quizzes to test yourself</span></div></div>' +
+      '<div class="hx-stats"><div><b>' + riskCount() + '</b><span>risk factors explained, graded by evidence</span></div><div><b>9</b><span>body systems, each with key numbers</span></div><div><b>8</b><span>quizzes to test yourself</span></div></div>' +
       '<p class="hx-meta"><b>Editor:</b> Innocent Forteh · <b>Sources:</b> IARC, WHO, NIH, AHA, AICR, ACS, The Lancet, BMJ, NEJM, JAMA</p></div>' +
       '<div class="hx-hero-map">' + bodyMap() + '<p class="hint">Tap an organ to read about it.</p></div></div>';
     var tools = '<div class="hx-tools">' + TOOLS.map(function (t) {
@@ -206,7 +234,7 @@
       ["Every claim, sourced", "Each entry names its source, from IARC monographs to peer-reviewed journals."]
     ].map(function (f) { return '<div class="hx-feat"><h3>' + esc(f[0]) + "</h3><p>" + esc(f[1]) + "</p></div>"; }).join("") + "</div>";
     root.innerHTML = shell("Afya (Health)", "", '<h2 class="hx-h2">Care for every <em class="hx-em">system in the body</em>.</h2><div class="hx-sys-grid">' + sys + "</div>" +
-      '<h2 class="hx-h2">Know the <em class="hx-em">risks</em>. Use the <em class="hx-em">tools</em>.</h2><p class="hx-lede">From understanding hazards, to decoding food labels, to evidence-based natural remedies and daily habit tracking, eleven sections complete the platform.</p>' + tools +
+      '<h2 class="hx-h2">Know the <em class="hx-em">risks</em>. Use the <em class="hx-em">tools</em>.</h2><p class="hx-lede">From understanding hazards, to decoding food labels, to evidence-based natural remedies and daily habit tracking, twelve sections complete the platform.</p>' + tools +
       feats + '<p class="hx-mine-link"><a class="btn-soft" href="#/afya/mine">🗂️ Open My health file</a></p>' + tipOfDay(), { hero: hero, here: "home" });
   }
   function tipOfDay() {
@@ -450,6 +478,76 @@
     }).join("") + "</div>", { here: "encourage" });
   }
 
+  function riskCount() { var n = 0; Object.keys(H.TOPICS).forEach(function (k) { n += H.TOPICS[k].length; }); return n; }
+
+  /* ---------------------------------------------------------- live health figures (World Bank, in the visitor's browser) */
+  var HIND = [
+    ["SP.DYN.LE00.IN", "Life expectancy at birth", "years", 1, "high"],
+    ["SH.DYN.MORT", "Under-5 deaths", "per 1,000 live births", 1, "low"],
+    ["SH.STA.MMRT", "Maternal deaths", "per 100,000 live births", 0, "low"],
+    ["SH.IMM.MEAS", "Children vaccinated against measles", "% of 12 to 23 months", 0, "high"],
+    ["SH.H2O.BASW.ZS", "Basic drinking water", "% of people", 0, "high"],
+    ["SH.STA.BASS.ZS", "Basic sanitation", "% of people", 0, "high"],
+    ["SH.MED.PHYS.ZS", "Doctors", "per 1,000 people", 2, "high"],
+    ["SH.XPD.CHEX.PC.CD", "Health spending", "US$ per person", 0, "high"],
+    ["SH.DYN.NCOM.ZS", "Dying of heart disease, cancer, diabetes or lung disease, ages 30 to 70", "% chance", 1, "low"],
+    ["SH.PRV.SMOK", "Adults who smoke", "% of adults", 1, "low"]
+  ];
+  var LKEY = "fea-afya-live:";
+  function liveFetch(iso3) {
+    try { var c = JSON.parse(localStorage.getItem(LKEY + iso3)); if (c && Date.now() - c.t < 864e5) return Promise.resolve(c.v); } catch (e) {}
+    var WB = "https://api.worldbank.org/v2/country/" + iso3 + "/indicator/";
+    return Promise.all(HIND.map(function (h) {
+      return fetch(WB + h[0] + "?format=json&mrnev=1&per_page=5").then(function (r) { return r.json(); }).then(function (j) {
+        var row = j && j[1] && j[1][0]; return row && row.value != null ? { v: row.value, y: row.date } : null;
+      }).catch(function () { return null; });
+    })).then(function (vals) {
+      if (!vals.some(Boolean)) throw new Error("none");
+      try { localStorage.setItem(LKEY + iso3, JSON.stringify({ t: Date.now(), v: vals })); } catch (e) {}
+      return vals;
+    });
+  }
+  function live(root, r) {
+    var list = (FEA.ALL || []).filter(function (c) { return c.iso3; });
+    var pick = (r.q && r.q.c && FEA.INDEX[r.q.c] && FEA.INDEX[r.q.c].iso3) ? r.q.c : (localStorage.getItem("fea-afya-live-c") || "cameroon");
+    if (!FEA.INDEX[pick] || !FEA.INDEX[pick].iso3) pick = list.length ? list[0].id : "cameroon";
+    var opts = list.map(function (c) { return '<option value="' + c.id + '"' + (c.id === pick ? " selected" : "") + ">" + FEA.esc(c.name) + "</option>"; }).join("");
+    root.innerHTML = shell("Health by Country, Live", "Live figures",
+      '<p class="hx-lede">These figures load fresh in your browser from the World Bank\'s open data, which gathers them from the WHO, UNICEF and national statistics offices. Each one shows the latest year reported, so they update on their own as new data is published.</p>' +
+      '<label class="hx-live-pick">Country <select id="hxLiveC">' + opts + "</select></label>" +
+      '<div id="hxLive" class="hx-live"><p class="muted">Loading the latest figures…</p></div>' +
+      '<h2 class="hx-h2">Sources that update by themselves</h2>' + autoLinks(), { here: "live" });
+    var sel = root.querySelector("#hxLiveC");
+    function draw(id) {
+      var c = FEA.INDEX[id], box = root.querySelector("#hxLive"); if (!c || !box) return;
+      localStorage.setItem("fea-afya-live-c", id);
+      box.innerHTML = '<p class="muted">Loading the latest figures for ' + FEA.esc(c.name) + "…</p>";
+      liveFetch(c.iso3).then(function (vals) {
+        if (sel.value !== id) return;
+        box.innerHTML = '<div class="hx-live-head">' + FEA.flag(id, "hx-live-flag", c.name) + "<h3>" + FEA.esc(c.name) + '</h3><a class="btn-soft" href="#/country/' + id + '">Country page →</a></div><div class="hx-nums">' + HIND.map(function (h, i) {
+          var v = vals[i];
+          return '<div class="hx-num"><span class="hx-num-k">' + esc(h[1]) + "</span><b>" + (v ? Number(v.v).toLocaleString("en-US", { maximumFractionDigits: h[3] }) : "n/a") + '</b><span class="hx-num-s">' + esc(h[2]) + (v ? " · " + esc(v.y) : "") + "</span></div>";
+        }).join("") + '</div><p class="hx-ev">Source: World Bank Open Data (World Development Indicators), read just now. <a href="https://data.worldbank.org/country/' + c.iso2 + '" target="_blank" rel="noopener">See every indicator for ' + FEA.esc(c.name) + " ↗</a></p>";
+      }).catch(function () {
+        if (sel.value !== id) return;
+        box.innerHTML = '<p class="muted">The World Bank figures could not be reached right now. They load in your browser from api.worldbank.org, so please try again later, or open the sources below.</p>';
+      });
+    }
+    sel.onchange = function () { draw(sel.value); };
+    draw(pick);
+  }
+  function autoLinks() {
+    var L = [
+      ["WHO Global Health Observatory", "https://www.who.int/data/gho", "The WHO's own health statistics for every country, updated as countries report."],
+      ["IARC list of classified agents", "https://monographs.iarc.who.int/agents-classified-by-the-iarc/", "The official, always current list of what IARC has classified and in which group."],
+      ["WHO Disease Outbreak News", "https://www.who.int/emergencies/disease-outbreak-news", "New outbreaks worldwide, posted as the WHO confirms them."],
+      ["Africa CDC", "https://africacdc.org/", "The African Union's public health agency, with outbreak updates for the continent."],
+      ["Our World in Data: health", "https://ourworldindata.org/health-meta", "Charts on causes of death, vaccination and disease that refresh as new data arrives."],
+      ["World Bank health data", "https://data.worldbank.org/topic/health", "The source of the live figures on this page."]
+    ];
+    return '<ul class="hx-autolinks">' + L.map(function (l) { return '<li><a href="' + l[1] + '" target="_blank" rel="noopener"><b>' + esc(l[0]) + " ↗</b></a><span>" + esc(l[2]) + "</span></li>"; }).join("") + "</ul>";
+  }
+
   function sources(root) {
     var bodies = [
       ["IARC, the International Agency for Research on Cancer", "The cancer research agency of the World Health Organization. Its Monographs classify agents as Group 1 (carcinogenic to humans), 2A (probably), 2B (possibly) or 3 (not classifiable). The groups describe the strength of the evidence, not the size of the risk."],
@@ -462,7 +560,8 @@
     ];
     root.innerHTML = shell("Sources & evidence", "Sources", '<p class="hx-lede">Every entry in Afya names its source next to it. These are the main bodies behind the guidance.</p><div class="hx-srcs">' + bodies.map(function (b) { return '<div class="hx-src"><h3>' + esc(b[0]) + "</h3><p>" + esc(b[1]) + "</p></div>"; }).join("") + "</div>" +
       '<h2 class="hx-h2">Where this content comes from</h2><p>Afya is adapted from the <b>Team21 Health Platform</b> by Innocent Forteh. The illustrations are drawn for Forte EA. Medicine doses and herbal substitutes for medicines are left out on purpose, because they depend on each person.</p>' +
-      "<p>Health guidance changes as new evidence arrives. If you spot something out of date, please use the Suggest a fact link on the About page.</p>", { here: "sources" });
+      "<p>Health guidance changes as new evidence arrives. The IARC classifications were last checked against IARC's own list in December 2026, which added talc (2024), acrylonitrile (2024) and automotive gasoline (2025). If you spot something out of date, please use the Suggest a fact link on the About page.</p>" +
+      '<h2 class="hx-h2">Sources that update by themselves</h2>' + autoLinks() + '<p><a class="btn-soft" href="#/afya/live">📈 Health by country, live</a></p>', { here: "sources" });
   }
 
   /* ---------------------------------------------------------- route */
@@ -486,6 +585,7 @@
       else if (p === "quiz") quiz(root, r.parts[1]);
       else if (p === "encourage") encourage(root);
       else if (p === "sources") sources(root);
+      else if (p === "live") live(root, r);
       else home(root);
       window.scrollTo(0, 0);
     }).catch(function () { root.innerHTML = '<section class="wrap pad-top"><h2>Afya could not load</h2><p>Please check your connection and try again.</p></section>'; });
@@ -494,6 +594,10 @@
   /* search entries that need no data file */
   window.FORTE_AFYA_INDEX = [
     ["Afya (Health)", "Body, risks, food, habits, remedies, medicines, quizzes", "health wellbeing afya medicine body", "#/afya"],
+    ["Health by country, live", "Afya · life expectancy, vaccination, water, doctors", "health statistics live life expectancy mortality vaccination doctors water sanitation who", "#/afya/live"],
+    ["Talc", "Afya · IARC Group 2A since 2024", "talc talcum baby powder cosmetics ovarian cancer", "#/afya/library?open=talc"],
+    ["Acrylonitrile", "Afya · IARC Group 1 since 2024", "acrylonitrile plastics acrylic smoke lung cancer", "#/afya/library?open=acrylonitrile"],
+    ["Gasoline (petrol)", "Afya · IARC Group 1 since 2025", "gasoline petrol fuel siphon pump attendant leukaemia bladder", "#/afya/library?open=gasoline"],
     ["Heart & circulation", "Afya · blood pressure, cholesterol", "heart blood pressure hypertension cholesterol stroke", "#/afya/body/heart"],
     ["Brain & mind", "Afya · memory, dementia, mental health", "brain mind dementia memory mental", "#/afya/body/brain"],
     ["Gut & digestion", "Afya · fibre, microbiome", "gut digestion stomach fibre microbiome", "#/afya/body/gut"],
