@@ -127,6 +127,31 @@
     if (r.q.k) setTimeout(function () { pick(r.q.k); }, 80);
   });
 
+  FEA.route("about", function (root) {
+    var C = FEA.CONTACT;
+    var ways = [
+      ["✍️", "Add or correct a fact", "Send the country, what to change and a source if you have one.", "Forte EA: a fact or correction"],
+      ["🏫", "Schools and communities", "Using Forte EA in a class, a library or a cultural group? Say how it could help you more.", "Forte EA: for our school or community"],
+      ["🤝", "Partner or contribute", "Writers, translators, photographers and historians are welcome.", "Forte EA: I would like to contribute"],
+      ["🐞", "Something not working", "Tell us the page and the device, and what you expected to see.", "Forte EA: something is not working"]
+    ];
+    root.innerHTML = '<section class="wrap pad-top prose-page about-page"><div class="crumbs"><a href="#/">Home</a> › About &amp; contact</div>' +
+      "<h1>About Forte EA</h1>" +
+      "<p>Forte EA, Encyclopedia Africa &amp; the World, is a free encyclopedia created by " + FEA.esc(C.name) + ". It covers every country on Earth and goes deepest on Africa, so that anyone, anywhere, can learn about its peoples, history and cultures without paying or signing up.</p>" +
+      FEA.contactCard({ kicker: "Meet the creator", subject: "Forte EA: hello", text: "Questions, ideas, corrections and collaborations are all welcome. Write directly or connect on LinkedIn." }) +
+      '<h2>Ways to get in touch</h2><div class="ways-grid">' + ways.map(function (w) {
+        return '<a class="way-card" href="' + FEA.mailto(w[3]) + '"><span class="way-ic" aria-hidden="true">' + w[0] + '</span><b>' + w[1] + "</b><span>" + w[2] + '</span><span class="way-go">Write an email ›</span></a>';
+      }).join("") + "</div>" +
+      '<p class="muted copy-line">Prefer to copy the address? <button type="button" class="link-btn" id="copyMail">Copy ' + FEA.esc(C.email) + "</button></p>" +
+      "</section>" + FEA.footer();
+    var b = root.querySelector("#copyMail");
+    b.onclick = function () {
+      var done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy " + C.email; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(C.email).then(done, function () { prompt("Email address", C.email); });
+      else prompt("Email address", C.email);
+    };
+  });
+
   FEA.route("sources", function (root) {
     var W = window.FORTE_WORLD_META || {};
     root.innerHTML = '<section class="wrap pad-top prose-page"><div class="crumbs"><a href="#/">Home</a> › Sources</div><h1>Sources, data and licences</h1>' +

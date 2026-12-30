@@ -57,6 +57,7 @@
       '<section class="wrap block"><div class="block-head"><h2>Featured countries</h2><span class="muted">The nations covered in depth by ForTe Economics, now with extra chapters</span></div><div class="feat-grid">' + feat + "</div></section>" +
       '<section class="wrap block"><div class="dyk" id="dyk"></div></section>' +
       '<section class="wrap block"><div class="block-head"><h2>The world by continent</h2></div><div class="cont-grid">' + cont + "</div></section>" +
+      '<section class="wrap block">' + FEA.contactCard({ subject: "Forte EA: hello" }) + "</section>" +
       FEA.footer();
 
     FEA.wireSearch(root.querySelector("#heroSearch"), root.querySelector("#heroResults"), 8);

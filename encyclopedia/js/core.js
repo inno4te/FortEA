@@ -51,6 +51,25 @@
     var e = FEA.econLink(c);
     return '<a class="econ-banner" href="' + e.href + '"><span class="eb-ic" aria-hidden="true">📊</span><span class="eb-t"><b>' + FEA.esc(e.title) + '</b><span>' + FEA.esc(e.sub) + '</span></span><span class="eb-go" aria-hidden="true">Open ↗</span></a>';
   };
+  /* ---------- the creator's contact details: change them here only ---------- */
+  FEA.CONTACT = {
+    name: "Innocent Forteh",
+    email: ["forteh", "gmail.com"].join("@"),
+    linkedin: "https://www.linkedin.com/in/innocent-forteh-24aa7a20"
+  };
+  FEA.mailto = function (subject) { return "mailto:" + FEA.CONTACT.email + "?subject=" + encodeURIComponent(subject || "Forte EA"); };
+  /* a small "write to Innocent" card used on the home page, the menu and the about page */
+  FEA.contactCard = function (opts) {
+    opts = opts || {};
+    var C = FEA.CONTACT;
+    return '<div class="maker-card' + (opts.compact ? " maker-compact" : "") + '">' +
+      '<div class="maker-mono" aria-hidden="true">IF</div>' +
+      '<div class="maker-t"><div class="maker-k">' + FEA.esc(opts.kicker || "Made with care by") + '</div>' +
+      '<div class="maker-n">' + FEA.esc(C.name) + '</div>' +
+      (opts.compact ? "" : '<p class="maker-p">' + FEA.esc(opts.text || "Spotted a fact worth adding, something to correct, or an idea for a school or community? Innocent would love to hear from you.") + "</p>") +
+      '<div class="maker-btns"><a class="maker-btn" href="' + FEA.mailto(opts.subject) + '"><span aria-hidden="true">✉️</span> ' + FEA.esc(C.email) + "</a>" +
+      '<a class="maker-btn maker-li" href="' + C.linkedin + '" target="_blank" rel="noopener"><span class="li-b" aria-hidden="true">in</span> LinkedIn</a></div></div></div>';
+  };
   FEA.ECON_KEY = { cameroon: "cameroon", drc: "drc", nigeria: "nigeria", ghana: "ghana", egypt: "egypt", tunisia: "tunisia", kenya: "kenya", ethiopia: "ethiopia", zambia: "zambia", "south-africa": "southafrica" };
 
   FEA.LENSES = [
@@ -162,12 +181,12 @@
     { key: "map", label: "Map", icon: "pin", href: "#/atlas" },
     { key: "learn", label: "Learn", icon: "book", items: [
       ["timeline", "Timeline", "From the first humans to today"], ["peoples", "Peoples & languages", "Communities and language families"],
-      ["kingdoms", "Kingdoms & empires", "Three thousand years of states"], ["sources", "Sources", "Data and licences"]] },
+      ["kingdoms", "Kingdoms & empires", "Three thousand years of states"], ["sources", "Sources", "Data and licences"], ["about", "About & contact", "Meet the creator, send a fact"]] },
     { key: "games", label: "Games", icon: "game", href: "#/games" },
     { key: "chat", label: "Chat", icon: "chat", href: "#/chat" }
   ];
   var ROUTE_GROUP = { home: "home", africa: "countries", world: "countries", country: "countries", compare: "countries", almanac: "countries",
-    atlas: "map", streets: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", games: "games", chat: "chat" };
+    atlas: "map", streets: "map", timeline: "learn", peoples: "learn", kingdoms: "learn", sources: "learn", about: "learn", games: "games", chat: "chat" };
   FEA.GROUPS = GROUPS;
   FEA.cleanup = [];
   function render() {
@@ -333,6 +352,7 @@
           g.items.map(function (it) { return '<a class="sheet-sub" href="#/' + it[0] + '" data-page="' + it[0] + '"><b>' + it[1] + "</b><span>" + it[2] + "</span></a>"; }).join("") + "</div>";
       }).join("") +
       '<div class="sheet-h">' + FEA.icon("text") + "Display</div>" + displayControls() +
+      '<div class="sheet-maker">' + FEA.contactCard({ compact: true, kicker: "Say hello to the creator" }) + "</div>" +
       '</div></aside>';
     document.body.appendChild(drawer);
 

@@ -737,3 +737,34 @@ main#app { overflow: visible !important; overflow-x: clip !important; }
   .ct-auto { font-size: 12px; }
 }
 .g-l { white-space: nowrap; flex: none; }
+
+/* ---------- creator contact card ---------- */
+.maker-card { display: flex; gap: 18px; align-items: center; padding: 22px 24px; border-radius: 22px; box-shadow: var(--sh-out); position: relative; overflow: hidden; }
+.maker-card::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(210,147,46,.18), transparent 70%); pointer-events: none; }
+.maker-mono { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 Georgia, serif; letter-spacing: 1px; color: #fff; background: linear-gradient(135deg, var(--accent), var(--gold-2)); box-shadow: var(--sh-out-sm); }
+.maker-t { min-width: 0; flex: 1; }
+.maker-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.maker-n { font-size: 22px; font-weight: 700; margin: 2px 0 4px; }
+.maker-p { margin: 0 0 12px; color: var(--muted); max-width: 60ch; }
+.maker-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.maker-btn { display: inline-flex !important; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; box-shadow: var(--sh-out-sm); color: var(--text) !important; text-decoration: none; font-weight: 600; font-size: 14px; min-height: 40px; overflow-wrap: anywhere; }
+.maker-btn:hover { box-shadow: var(--sh-in); }
+.li-b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: #0A66C2; color: #fff; font: 700 13px/1 Arial, sans-serif; }
+.maker-compact { padding: 14px 16px; gap: 12px; }
+.maker-compact .maker-mono { width: 44px; height: 44px; font-size: 16px; }
+.maker-compact .maker-n { font-size: 17px; }
+.maker-compact .maker-btn { font-size: 13px; padding: 7px 11px; }
+.sheet-maker { margin-top: 18px; }
+.about-page .maker-card { margin: 18px 0 8px; }
+.ways-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 12px 0 18px; }
+.way-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 18px; box-shadow: var(--sh-out-sm); color: var(--text) !important; text-decoration: none; }
+.way-card:hover { box-shadow: var(--sh-in); }
+.way-card > span:not(.way-ic):not(.way-go) { color: var(--muted); font-size: 14px; }
+.way-ic { font-size: 24px; }
+.way-go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 14px; }
+.link-btn { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; text-decoration: underline; }
+@media (max-width: 600px) {
+  .maker-card { flex-direction: column; align-items: flex-start; padding: 18px; }
+  .maker-compact { flex-direction: row; align-items: center; }
+  .maker-btn { width: auto !important; }
+}
