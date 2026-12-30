@@ -16,6 +16,7 @@ for peoples and dates for early states are rounded estimates.
 | Country profiles (`data/profiles/`): climate, terrain, elevation, resources, peoples, religions, symbols, economy | [CIA World Factbook](https://www.cia.gov/the-world-factbook/), as published in September 2026, via the [factbook/factbook.json](https://github.com/factbook/factbook.json) repository (figures mostly 2023 to 2025); code links via `world-factbook` | Public domain, repository CC0 (link table MIT) |
 | Cities and GPS coordinates (`data/cities.js`, `data/profiles/`) | [GeoNames](https://www.geonames.org/) via `all-the-cities` | CC BY 4.0 (package MIT) |
 | Time zones (`data/profiles/`) | `countries-and-timezones` | MIT |
+| Afya health section (`data/health.js`) | [Team21 Health Platform](https://github.com/inno4te/health) by Innocent Forteh, built by `tools/build-health.cjs`; each entry names its own sources (WHO, IARC, WCRF/AICR and peer-reviewed studies). Medicine doses and herbal substitutes for medicines are left out on purpose. Scripture quotations are from the King James Version (public domain) | Author's own content |
 | Chat client (`vendor/supabase/`) | [supabase-js](https://github.com/supabase/supabase-js) 2.121 | MIT |
 | Map widget (`vendor/leaflet/`) | [Leaflet](https://leafletjs.com/) 1.9.4 | BSD-2-Clause |
 | African population baselines (`data/population.js`) | World Bank Open Data; UN DESA WPP for Western Sahara | CC BY 4.0 |
