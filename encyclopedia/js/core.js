@@ -184,7 +184,7 @@
       ["timeline", "Timeline", "From the first humans to today"], ["peoples", "Peoples & languages", "Communities and language families"],
       ["kingdoms", "Kingdoms & empires", "Three thousand years of states"], ["sources", "Sources", "Data and licences"], ["about", "About & contact", "Meet the creator, send a fact"]] },
     { key: "games", label: "Games", icon: "game", href: "#/games" },
-    { key: "afya", label: "Afya", icon: "health", href: "#/afya" },
+    { key: "afya", label: "Afya (Health)", short: "Afya", icon: "health", href: "#/afya" },
     { key: "chat", label: "Chat", icon: "chat", href: "#/chat" }
   ];
   var ROUTE_GROUP = { home: "home", africa: "countries", world: "countries", country: "countries", compare: "countries", almanac: "countries",
@@ -365,8 +365,8 @@
     tabs.setAttribute("aria-label", "Sections");
     tabs.innerHTML = GROUPS.map(function (g) {
       return g.items
-        ? '<button type="button" class="fea-tab" data-group="' + g.key + '" data-sheet="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + g.label + "</span></button>"
-        : '<a class="fea-tab" href="' + g.href + '" data-group="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + g.label + "</span></a>";
+        ? '<button type="button" class="fea-tab" data-group="' + g.key + '" data-sheet="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + (g.short || g.label) + "</span></button>"
+        : '<a class="fea-tab" href="' + g.href + '" data-group="' + g.key + '">' + FEA.icon(g.icon) + "<span>" + (g.short || g.label) + "</span></a>";
     }).join("");
     document.body.appendChild(tabs);
 
