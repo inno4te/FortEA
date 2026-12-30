@@ -254,7 +254,7 @@
       me = { name: name, country: country, lang: root.querySelector("#jLang").value };
       save(ME_KEY, me);
       if (backend) backend.rename(me);
-      goChat(pre ? "?c=" + pre : "");
+      goChat(r.q.room === "afya" ? "?room=afya" : pre ? "?c=" + pre : "");
     });
   }
 
@@ -265,6 +265,7 @@
         '<div class="cr-me">' + flagOf(me.country) + " <b>" + esc(me.name) + '</b><button type="button" class="link-btn" id="meEdit">Change</button></div>' +
         (live() ? "" : '<p class="chat-mode sm">Preview mode: messages stay in this browser.</p>') +
         '<button type="button" class="room-btn" data-room="world">🌍 <span>World room</span><em id="cntWorld"></em></button>' +
+        '<button type="button" class="room-btn" data-room="afya">🩺 <span>Health Q&amp;A</span></button>' +
         '<button type="button" class="room-btn" data-room="c:' + me.country + '">' + flagOf(me.country) + " <span>" + esc(countryName(me.country)) + '</span><em data-cnt="' + me.country + '"></em></button>' +
         '<div class="sub-h">Private chats</div><div id="dmList" class="dm-list"><p class="muted sm">Tap Chat next to anyone online to talk one to one.</p></div>' +
         '<div class="sub-h">Find a country</div><input class="input sm" id="flagQ" type="search" placeholder="Search flags…" aria-label="Search countries">' +
@@ -352,6 +353,10 @@
         var day = Math.floor(Date.now() / 864e5);
         card = '<b>Today\'s culture question</b><span>' + esc(PROMPTS[day % PROMPTS.length]) + "</span>";
         greetLangs = ["en", "fr", "sw", "ar", "pt", "es"];
+      } else if (rm === "afya") {
+        title = "🩺 Health Q&amp;A";
+        card = '<b>Afya (Health) community</b><span>Ask questions and share what has helped you. Answers come from other people, not doctors, so check anything important with a health worker and never share private medical records. In an emergency, call your local emergency number.</span><a href="#/afya">Open Afya (Health) ›</a>';
+        greetLangs = ["en", "fr", "sw"];
       } else if (rm.indexOf("c:") === 0) {
         var cid = rm.slice(2), c = FEA.INDEX[cid];
         title = flagOf(cid) + " " + esc(countryName(cid)) + " room";
@@ -448,7 +453,7 @@
       document.addEventListener("fea-chat-inbox", onInbox);
       FEA.cleanup.push(function () { document.removeEventListener("fea-chat-people", onPeople); document.removeEventListener("fea-chat-inbox", onInbox); if (leave) leave(); FEA.chatRoom = null; });
       if (r.q.dm) openDM({ uid: r.q.dm, name: r.q.n || "Friend", country: r.q.k || "" });
-      else openRoom(r.q.c && FEA.INDEX[r.q.c] ? "c:" + r.q.c : "world");
+      else openRoom(r.q.room === "afya" ? "afya" : r.q.c && FEA.INDEX[r.q.c] ? "c:" + r.q.c : "world");
       pane(window.matchMedia("(max-width: 900px)").matches ? "talk" : "talk");
     }).catch(function () {
       root.querySelector("#ctTitle").textContent = "The chat could not connect";

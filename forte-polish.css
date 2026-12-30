@@ -190,3 +190,29 @@ p em, li em, td em, p i, li i, .leak-note em, blockquote em{
   .plan-body, .plan-card, .country-body, .section-block{padding-left:14px !important; padding-right:14px !important;}
   .plan, .plans > *{margin-left:0 !important; margin-right:0 !important;}
 }
+
+/* ---------- definition tables built from numbered pillar blocks ---------- */
+.chain-build[data-tabled], .two-col.def-wrap{display:block !important; grid-template-columns:none !important; padding:0 !important; box-shadow:none !important; background:none !important;}
+.def-frame{padding:4px 8px !important;}
+.def-frame > table.def-table{min-width:0 !important; table-layout:fixed;}
+.def-table th:nth-child(1){width:24%;}
+.def-table.def-3 th:nth-child(1){width:20%;} .def-table.def-3 th:nth-child(2){width:24%;}
+.def-table td{vertical-align:top !important; font-size:14.5px !important; line-height:1.55 !important;}
+.def-table td.def-pillar{white-space:normal !important;}
+.def-n{display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff !important; font-size:12px; font-weight:700; margin-right:10px; vertical-align:middle; flex:none;}
+.def-p{font-weight:700; color:var(--text); vertical-align:middle;}
+.def-need{font-weight:600; color:var(--text) !important;}
+.def-detail{color:var(--text) !important;}
+.def-table td:nth-child(2){white-space:normal !important;}
+@media (max-width:700px){
+  .def-frame{padding:2px !important;}
+  .def-table, .def-table tbody, .def-table tr, .def-table td{display:block !important; width:100% !important;}
+  .def-table thead{display:none !important;}
+  .def-table tr{padding:14px 12px !important; border-bottom:1px solid rgba(130,133,160,.25);}
+  .def-table tr:last-child{border-bottom:none;}
+  .def-table td{border:none !important; padding:3px 0 !important;}
+  .def-table td.def-pillar{display:flex !important; align-items:center; margin-bottom:4px;}
+  .def-need{font-size:15px !important;}
+}
+.def-table td, .def-table td *{white-space:normal !important;}
+@media (max-width:700px){ .tbl-wrap .def-table td{border-bottom:none !important; border-top:none !important;} }

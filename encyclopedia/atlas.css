@@ -1021,3 +1021,53 @@ main#app { overflow: visible !important; overflow-x: clip !important; }
   .hx-cook-bar { grid-column: 1 / -1; }
   .hx-tod { flex-direction: column; }
 }
+
+/* ---------- Afya (Health): tools, saving, notes, tracker ---------- */
+.hx-em { font-style: normal; color: #3E8E5E; }
+.hx-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+.hx-ctas .btn-soft { width: auto !important; }
+.hx-meta { font-size: 13px; color: var(--muted); margin-top: 14px; }
+.hx-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.hx-tool { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 20px; box-shadow: var(--sh-out-sm); color: var(--text) !important; text-decoration: none; position: relative; }
+.hx-tool:hover { box-shadow: var(--sh-in); }
+.hx-tool-k { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-2); }
+.hx-tool-ic { position: absolute; right: 16px; top: 14px; font-size: 26px; }
+.hx-tool b { font-size: 17px; padding-right: 34px; }
+.hx-tool > span:not(.hx-tool-k):not(.hx-tool-ic):not(.hx-tool-go) { font-size: 13.5px; color: var(--muted); }
+.hx-tool-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
+.hx-feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 26px; }
+.hx-feat { padding-top: 14px; border-top: 3px solid var(--text) !important; }
+.hx-feat h3 { margin: 0 0 6px; font-size: 16px; }
+.hx-feat p { margin: 0; font-size: 14px; color: var(--muted); }
+.hx-mine-link { margin-top: 18px; }
+.hx-mine-link .btn-soft { width: auto !important; }
+.hx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: flex-start; }
+.hx-act { width: auto !important; min-height: 34px !important; padding: 5px 12px !important; font-size: 12.5px !important; border-radius: 999px !important; box-shadow: var(--sh-out-sm) !important; color: var(--muted) !important; font-weight: 600; }
+.hx-act.on { color: var(--gold-2) !important; box-shadow: var(--sh-in) !important; }
+.hx-notebox { flex-basis: 100%; display: grid; gap: 8px; }
+.hx-notebox[hidden] { display: none; }
+.hx-notebox textarea, .hx-daynote textarea { width: 100%; border: 0; border-radius: 12px; box-shadow: var(--sh-in); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; padding: 10px 12px; resize: vertical; }
+.hx-notebox .hx-act { justify-self: start; }
+.hx-alias { padding: 8px 12px; border-radius: 10px; box-shadow: var(--sh-in); font-weight: 500; }
+.hx-tipbox { padding: 12px 16px; border-radius: 14px; box-shadow: var(--sh-out-sm); margin: 10px 0 14px; font-size: 14.5px; border-left: 4px solid var(--accent) !important; }
+.hx-track-head { flex-wrap: wrap; }
+.hx-track-t { flex: 1 1 260px; }
+.hx-kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.hx-kpis div { padding: 8px 12px; border-radius: 12px; box-shadow: var(--sh-in); min-width: 92px; }
+.hx-kpis b { display: block; font-size: 20px; color: var(--accent); }
+.hx-kpis span { font-size: 11.5px; color: var(--muted); }
+.hx-track-btns { display: flex; flex-direction: column; gap: 8px; }
+.hx-track-btns .btn-soft, .hx-daynote .btn-soft { width: auto !important; }
+.hx-daynote { margin-top: 16px; display: grid; gap: 8px; }
+.hx-daynote h4 { margin: 0; }
+.hx-daynote .btn-soft { justify-self: start; }
+.hx-mine { display: grid; gap: 10px; margin-top: 14px; }
+.hx-mine-i { padding: 12px 16px; border-radius: 14px; box-shadow: var(--sh-out-sm); display: grid; gap: 6px; }
+.hx-mine-i a { color: var(--text) !important; text-decoration: none; }
+.hx-mine-n { margin: 0; font-size: 14px; color: var(--muted); }
+.hx-mine-i .hx-act { justify-self: start; }
+.hx-qs li { margin: 6px 0; }
+@media (max-width: 600px) {
+  .hx-track-btns { flex-direction: row; flex-wrap: wrap; }
+  .hx-tools { grid-template-columns: 1fr; }
+}

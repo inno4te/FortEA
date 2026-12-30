@@ -14,17 +14,55 @@
 
   var SYS_ORDER = ["heart", "brain", "gut", "kidneys", "skin", "eyes", "sleep", "women", "men"];
   var SYS_COLOR = { heart: "#C0503A", brain: "#7A5AA6", gut: "#D2932E", kidneys: "#3E8E5E", skin: "#C77D5A", eyes: "#2F7DB8", sleep: "#4A5A9A", women: "#B4537A", men: "#2E6E8E" };
-  var SECTIONS = [
-    ["body", "Your body, system by system", "Heart, brain, gut, kidneys, skin, eyes, sleep, women's and men's health", "🫀"],
-    ["risks", "Know the risks", "What raises cancer and disease risk, graded by the strength of the evidence", "⚠️"],
-    ["food", "Eat well, the African way", "Everyday African foods and cooking methods, from best to limit", "🥗"],
-    ["habits", "Daily habits", "A simple tracker for 16 habits, plus 24 evidence-based actions", "✅"],
-    ["remedies", "Natural remedies", "What the evidence says about ginger, moringa, hibiscus and more", "🌿"],
-    ["medicines", "Medicines guide", "What common medicines are for and the side effects to know", "💊"],
-    ["quiz", "Health quizzes", "Eight quick quizzes to test what you know", "🧠"],
-    ["encourage", "Encouragement", "Scripture and reflection for hard seasons", "🕊"],
-    ["sources", "Sources & evidence", "The bodies and studies behind every claim", "📚"]
+  /* the eleven tools of the Team21 Health Platform, in its own order, plus body systems and sources */
+  var TOOLS = [
+    ["library", "01", "Know", "The Carcinogen Library", "Every major dietary, environmental, workplace and lifestyle carcinogen, with its IARC group, sources, label names and the evidence.", "Open the library", "⚠️"],
+    ["additives", "02", "Decode", "Food Additives Decoded", "Carrageenan, aspartame, nitrites, BHA and BHT, titanium dioxide, dyes, MSG, emulsifiers, potassium bromate: what they are and every name they hide behind.", "Decode labels", "🏷️"],
+    ["food", "03", "Region", "African Diet & Cooking", "Traditional foods rated, ten cooking methods ranked, and what to keep and what to change.", "Open", "🥗"],
+    ["remedies", "04", "Natural", "Natural Remedies", "Ginger, lemongrass, cloves, turmeric, garlic, hibiscus, moringa and more, with the evidence behind them.", "Open the pantry", "🌿"],
+    ["lifestyle", "05", "Understand", "Lifestyle & Environment", "Weight, inactivity, sleep loss, stress, infections, oral health, sun, air pollution, radon and workplace exposures.", "Read the evidence", "🌍"],
+    ["proposals", "06", "Act", "24 Evidence-Based Proposals", "Practical habits, from a Mediterranean-style diet to radon testing, each tied to its main study.", "See proposals", "📋"],
+    ["tracker", "07", "Track", "Daily Habit Tracker", "Tick off 16 daily habits, watch your streak and weekly average, keep a daily note and print a summary for your doctor.", "Start tracking", "✅"],
+    ["quiz", "08", "Test", "Knowledge Quizzes", "Eight short quizzes with explanations: carcinogens, heart, sleep, cooking, remedies, the sleep cycle, skin and eyes, kidneys.", "Take a quiz", "🧠"],
+    ["community", "09", "Ask", "Community Q&A", "Ask your own questions in the health room of the world chat, read what others ask, and keep private notes on any entry.", "Join the conversation", "💬"],
+    ["medicines", "10", "Pharmacy", "Medicines Guide", "Common medicines used across Africa, Europe and the US: what they are for, brand names and the side effects to know.", "Open the medicine cabinet", "💊"],
+    ["encourage", "11", "Faith", "Faith & Encouragement", "Scripture and reflection for hard seasons: fear, exhaustion, grief, hopelessness and uncertainty.", "Find encouragement", "🕊"]
   ];
+  var SECTIONS = [["body", "Body systems", "", "🫀"]].concat(TOOLS.map(function (t) { return [t[0], t[3], t[4], t[6]]; }))
+    .concat([["mine", "My health file", "Your saved entries, notes and tracker summary", "🗂️"], ["sources", "Sources & evidence", "The bodies and studies behind every claim", "📚"]]);
+
+  /* ---------------------------------------------------------- saved entries and notes (this device only) */
+  var SKEY = "fea-afya-saved", NKEY = "fea-afya-notes";
+  function getJ(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } }
+  function setJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function acts(key, title, href) {
+    var saved = !!getJ(SKEY)[key], note = getJ(NKEY)[key] || "";
+    return '<div class="hx-acts" data-key="' + esc(key) + '" data-title="' + esc(title) + '" data-href="' + esc(href) + '">' +
+      '<button type="button" class="hx-act' + (saved ? " on" : "") + '" data-act="save" aria-pressed="' + saved + '">' + (saved ? "★ Saved" : "☆ Save") + "</button>" +
+      '<button type="button" class="hx-act' + (note ? " on" : "") + '" data-act="note">✎ ' + (note ? "Your note" : "Add a note") + "</button>" +
+      '<div class="hx-notebox" hidden><textarea rows="3" maxlength="2000" placeholder="Your private note, saved on this device">' + esc(note) + '</textarea><button type="button" class="hx-act" data-act="savenote">Save note</button></div></div>';
+  }
+  function wireActs(root) {
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest(".hx-act"); if (!b) return;
+      var box = b.closest(".hx-acts"), key = box.dataset.key, act = b.dataset.act;
+      if (act === "save") {
+        var s = getJ(SKEY);
+        if (s[key]) delete s[key]; else s[key] = { title: box.dataset.title, href: box.dataset.href, at: Date.now() };
+        setJ(SKEY, s); var on = !!s[key];
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "★ Saved" : "☆ Save";
+      } else if (act === "note") {
+        var nb = box.querySelector(".hx-notebox"); nb.hidden = !nb.hidden; if (!nb.hidden) nb.querySelector("textarea").focus();
+      } else if (act === "savenote") {
+        var n = getJ(NKEY), v = box.querySelector("textarea").value.trim();
+        if (v) n[key] = v; else delete n[key];
+        setJ(NKEY, n);
+        var nbtn = box.querySelector('[data-act="note"]'); nbtn.classList.toggle("on", !!v); nbtn.textContent = "✎ " + (v ? "Your note" : "Add a note");
+        if (v) { var s2 = getJ(SKEY); if (!s2[key]) { s2[key] = { title: box.dataset.title, href: box.dataset.href, at: Date.now() }; setJ(SKEY, s2); } }
+        b.textContent = "Saved ✓"; setTimeout(function () { b.textContent = "Save note"; }, 1500);
+      }
+    });
+  }
 
   /* ---------------------------------------------------------- illustrations */
   function bodyMap(active) {
@@ -131,7 +169,7 @@
   function shell(title, crumb, body, opts) {
     opts = opts || {};
     return '<section class="hx-page wrap pad-top">' +
-      '<div class="crumbs"><a href="#/">Home</a> › ' + (crumb ? '<a href="#/afya">Afya</a> › ' + esc(crumb) : "Afya") + "</div>" +
+      '<div class="crumbs"><a href="#/">Home</a> › ' + (crumb ? '<a href="#/afya">Afya (Health)</a> › ' + esc(crumb) : "Afya (Health)") + "</div>" +
       (opts.hero || "<h1>" + esc(title) + "</h1>") +
       disclaimer() + body + nav(opts.here) + "</section>" + FEA.footer();
   }
@@ -139,7 +177,7 @@
     return '<div class="hx-disclaimer" role="note"><span aria-hidden="true">🩺</span><p><b>General health education, not medical advice.</b> For symptoms, a diagnosis or any change to a medicine, see a qualified health worker. In an emergency, call your local emergency number.</p></div>';
   }
   function nav(here) {
-    return '<nav class="hx-more" aria-label="More in Afya"><h2>More in Afya</h2><div class="hx-more-grid">' + SECTIONS.filter(function (s) { return s[0] !== here; }).map(function (s) {
+    return '<nav class="hx-more" aria-label="More in Afya"><h2>More in Afya (Health)</h2><div class="hx-more-grid">' + SECTIONS.filter(function (s) { return s[0] !== here; }).map(function (s) {
       return '<a class="hx-chip" href="#/afya/' + s[0] + '"><span aria-hidden="true">' + s[3] + "</span>" + esc(s[1]) + "</a>";
     }).join("") + "</div></nav>";
   }
@@ -151,16 +189,25 @@
       var s = H.SYSTEMS[id];
       return '<a class="hx-sys" href="#/afya/body/' + id + '" style="--c:' + SYS_COLOR[id] + '">' + organIcon(id) + "<b>" + esc(s.title) + "</b></a>";
     }).join("");
-    var hero = '<div class="hx-hero"><div class="hx-hero-t"><div class="hx-eyebrow">Afya · Swahili for health</div>' +
-      "<h1>Live <em>well</em>, live <em>long</em>.</h1>" +
+    var hero = '<div class="hx-hero"><div class="hx-hero-t"><div class="hx-eyebrow">Afya (Health) · Afya is Swahili for health</div>' +
+      "<h1>The science of <em>not</em> getting sick.</h1>" +
       '<p class="hx-lede">A free, evidence-based guide to staying healthy, written with Africa in mind: how your body works, what raises your risk, how to eat well with the foods you already know, and habits that add healthy years. Every claim is tied to a source such as the WHO or IARC.</p>' +
-      '<div class="hx-stats"><div><b>~80%</b><span>of premature heart attacks and strokes can be prevented, says the WHO</span></div><div><b>39</b><span>risk factors explained, graded by evidence</span></div><div><b>8</b><span>quizzes to test yourself</span></div></div></div>' +
+      '<div class="hx-ctas"><a class="btn-soft btn-primary" href="#/afya/library">Browse the library</a><a class="btn-soft" href="#/afya/tracker">Start tracking</a><a class="btn-soft" href="#/afya/community">Ask a question</a></div>' +
+      '<div class="hx-stats"><div><b>39</b><span>risk factors explained, graded by evidence</span></div><div><b>9</b><span>body systems, each with key numbers</span></div><div><b>8</b><span>quizzes to test yourself</span></div></div>' +
+      '<p class="hx-meta"><b>Editor:</b> Innocent Forteh · <b>Sources:</b> IARC, WHO, NIH, AHA, AICR, ACS, The Lancet, BMJ, NEJM, JAMA</p></div>' +
       '<div class="hx-hero-map">' + bodyMap() + '<p class="hint">Tap an organ to read about it.</p></div></div>';
-    var tiles = '<div class="hx-tiles">' + SECTIONS.map(function (s) {
-      return '<a class="hx-tile" href="#/afya/' + s[0] + '"><span class="hx-tile-ic" aria-hidden="true">' + s[3] + '</span><b>' + esc(s[1]) + "</b><span>" + esc(s[2]) + "</span></a>";
+    var tools = '<div class="hx-tools">' + TOOLS.map(function (t) {
+      return '<a class="hx-tool" href="#/afya/' + t[0] + '"><span class="hx-tool-k">' + t[1] + " / " + esc(t[2]) + '</span><span class="hx-tool-ic" aria-hidden="true">' + t[6] + "</span><b>" + esc(t[3]) + "</b><span>" + esc(t[4]) + '</span><span class="hx-tool-go">' + esc(t[5]) + " →</span></a>";
     }).join("") + "</div>";
-    root.innerHTML = shell("Afya", "", '<h2 class="hx-h2">Explore your body</h2><div class="hx-sys-grid">' + sys + "</div>" +
-      '<h2 class="hx-h2">Everything in Afya</h2>' + tiles + tipOfDay(), { hero: hero, here: "home" });
+    var feats = '<div class="hx-feats">' + [
+      ["Save anything, anywhere", "Tap ☆ Save on any entry, remedy, medicine or tip. Your saved list lives in My health file."],
+      ["Notes on every entry", "Add a private note to any entry. Notes stay on your device and appear beside the entry next time."],
+      ["Take it to your doctor", "Print a summary of your habits, saved entries and notes from My health file or the tracker."],
+      ["Every claim, sourced", "Each entry names its source, from IARC monographs to peer-reviewed journals."]
+    ].map(function (f) { return '<div class="hx-feat"><h3>' + esc(f[0]) + "</h3><p>" + esc(f[1]) + "</p></div>"; }).join("") + "</div>";
+    root.innerHTML = shell("Afya (Health)", "", '<h2 class="hx-h2">Care for every <em class="hx-em">system in the body</em>.</h2><div class="hx-sys-grid">' + sys + "</div>" +
+      '<h2 class="hx-h2">Know the <em class="hx-em">risks</em>. Use the <em class="hx-em">tools</em>.</h2><p class="hx-lede">From understanding hazards, to decoding food labels, to evidence-based natural remedies and daily habit tracking, eleven sections complete the platform.</p>' + tools +
+      feats + '<p class="hx-mine-link"><a class="btn-soft" href="#/afya/mine">🗂️ Open My health file</a></p>' + tipOfDay(), { hero: hero, here: "home" });
   }
   function tipOfDay() {
     var all = [];
@@ -184,7 +231,7 @@
     }).join("") + "</div>" + (id === "sleep" ? "" : '<p class="hx-note">Targets for adults in general. Your own targets depend on your age and health, so check them with a health worker.</p>');
     if (id === "sleep") html += '<h2 class="hx-h2">What happens while you sleep</h2>' + hypnogram();
     if (s.tips && s.tips.length) html += '<h2 class="hx-h2">What helps</h2><ol class="hx-tips">' + s.tips.map(function (t) {
-      return '<li style="--c:' + SYS_COLOR[id] + '"><span class="hx-tip-n">' + esc(t.n) + "</span><div><h3>" + esc(t.h) + "</h3><p>" + esc(t.p) + '</p><p class="hx-ev">Source: ' + esc(t.ev) + "</p></div></li>";
+      return '<li style="--c:' + SYS_COLOR[id] + '"><span class="hx-tip-n">' + esc(t.n) + "</span><div><h3>" + esc(t.h) + "</h3><p>" + esc(t.p) + '</p><p class="hx-ev">Source: ' + esc(t.ev) + "</p>" + acts("tip:" + id + ":" + t.n, s.title + ": " + t.h, "#/afya/body/" + id) + "</div></li>";
     }).join("") + "</ol>";
     if (s.warnings && s.warnings.length) html += s.warnings.map(function (w) { return '<div class="hx-warn"><span aria-hidden="true">🚨</span><div><h3>' + esc(w.h) + "</h3><p>" + esc(w.p) + "</p></div></div>"; }).join("");
     if (s.foods) {
@@ -201,28 +248,45 @@
 
   var CAT_LABEL = { diet: "Diet & drinks", additives: "Food additives", environment: "Environment", lifestyle: "Lifestyle", occupational: "At work" };
   var G_LABEL = { g1: "Group 1", g2a: "Group 2A", g2b: "Group 2B", lifestyle: "Strong evidence" };
-  function risks(root, r) {
+  function riskCard(t, page, open) {
+    return '<details class="hx-risk g-' + esc(t.iarc) + '" id="r-' + esc(t.id) + '"' + (open ? " open" : "") + '><summary><span class="hx-gtag">' + esc(G_LABEL[t.iarc] || t.iarcLabel) + "</span><b>" + esc(t.name) + '</b><span class="hx-risk-sub">' + esc(t.sub || "") + "</span></summary><div class=\"hx-risk-body\">" +
+      t.blocks.map(function (b) {
+        var alias = /alias|names|label/i.test(b.h);
+        return "<h4>" + esc(b.h) + "</h4>" + (b.p ? '<p' + (alias ? ' class="hx-alias"' : "") + ">" + esc(b.p) + "</p>" : "") + (b.list ? "<ul>" + b.list.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "");
+      }).join("") +
+      '<p class="hx-ev">Sources: ' + esc(t.cite) + "</p>" + acts("risk:" + t.id, t.name, "#/afya/" + page + "?open=" + t.id) + "</div></details>";
+  }
+  function riskList(root, r, opts) {
     var all = [];
-    Object.keys(H.TOPICS).forEach(function (cat) { H.TOPICS[cat].forEach(function (t) { all.push({ cat: cat, t: t }); }); });
+    opts.cats.forEach(function (cat) { (H.TOPICS[cat] || []).forEach(function (t) { all.push({ cat: cat, t: t }); }); });
     var counts = {}; all.forEach(function (x) { counts[x.t.iarc] = (counts[x.t.iarc] || 0) + 1; });
     var cat = r.q.cat || "all", grp = r.q.g || "all";
     var list = all.filter(function (x) { return (cat === "all" || x.cat === cat) && (grp === "all" || x.t.iarc === grp); });
-    var chips = '<div class="hx-filter" role="group" aria-label="Filter by area">' + ["all"].concat(Object.keys(H.TOPICS)).map(function (k) {
+    var chips = opts.cats.length > 1 ? '<div class="hx-filter" role="group" aria-label="Filter by area">' + ["all"].concat(opts.cats).map(function (k) {
       return '<button type="button" class="hx-f' + (cat === k ? " on" : "") + '" data-cat="' + k + '" aria-pressed="' + (cat === k) + '">' + (k === "all" ? "All areas" : CAT_LABEL[k] || k) + "</button>";
-    }).join("") + (grp !== "all" ? '<button type="button" class="hx-f on" data-g="all">' + G_LABEL[grp] + " ✕</button>" : "") + "</div>";
-    var cards = list.map(function (x) {
-      var t = x.t;
-      return '<details class="hx-risk g-' + esc(t.iarc) + '"><summary><span class="hx-gtag">' + esc(G_LABEL[t.iarc] || t.iarcLabel) + "</span><b>" + esc(t.name) + '</b><span class="hx-risk-sub">' + esc(t.sub || "") + "</span></summary><div class=\"hx-risk-body\">" +
-        t.blocks.map(function (b) { return "<h4>" + esc(b.h) + "</h4>" + (b.p ? "<p>" + esc(b.p) + "</p>" : "") + (b.list ? "<ul>" + b.list.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : ""); }).join("") +
-        '<p class="hx-ev">Sources: ' + esc(t.cite) + "</p></div></details>";
-    }).join("");
-    root.innerHTML = shell("Know the risks", "Know the risks", '<p class="hx-lede">Thirty-nine things that raise the risk of cancer and other disease, from processed meat to air pollution, each with what it is, where you meet it and what the evidence shows.</p>' +
-      iarcLadder(counts) + chips + '<p class="muted">' + list.length + " shown. Tap one to open it.</p>" + '<div class="hx-risks">' + cards + "</div>", { here: "risks" });
+    }).join("") + (grp !== "all" ? '<button type="button" class="hx-f on" data-g="all">' + G_LABEL[grp] + " ✕</button>" : "") + "</div>" : "";
+    var cards = list.map(function (x) { return riskCard(x.t, opts.page, r.q.open === x.t.id); }).join("");
+    root.innerHTML = shell(opts.title, opts.title, '<p class="hx-lede">' + opts.lede + "</p>" + (opts.ladder ? iarcLadder(counts) : "") + (opts.extra || "") + chips +
+      '<p class="muted">' + list.length + " shown. Tap one to open it.</p>" + '<div class="hx-risks">' + cards + "</div>", { here: opts.page });
     root.querySelectorAll(".hx-f").forEach(function (b) { b.onclick = function () {
       var q = { cat: b.dataset.cat || cat, g: b.dataset.g || grp };
-      FEA.go("/afya/risks?" + Object.keys(q).filter(function (k) { return q[k] !== "all"; }).map(function (k) { return k + "=" + q[k]; }).join("&"));
+      FEA.go("/afya/" + opts.page + "?" + Object.keys(q).filter(function (k) { return q[k] !== "all"; }).map(function (k) { return k + "=" + q[k]; }).join("&"));
     }; });
-    root.querySelectorAll(".hx-rung").forEach(function (b) { b.onclick = function () { FEA.go("/afya/risks?g=" + b.dataset.g + (cat !== "all" ? "&cat=" + cat : "")); }; });
+    root.querySelectorAll(".hx-rung").forEach(function (b) { b.onclick = function () { FEA.go("/afya/" + opts.page + "?g=" + b.dataset.g + (cat !== "all" ? "&cat=" + cat : "")); }; });
+    if (r.q.open) { var el = root.querySelector("#r-" + r.q.open); if (el) setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 50); }
+  }
+  function library(root, r) {
+    riskList(root, r, { page: "library", title: "The Carcinogen Library", ladder: true, cats: Object.keys(H.TOPICS),
+      lede: "Detailed entries for every major dietary, environmental, workplace and lifestyle carcinogen: what it is, where you meet it, the names it hides behind on labels, and what the evidence shows." });
+  }
+  function additives(root, r) {
+    riskList(root, r, { page: "additives", title: "Food Additives Decoded", cats: ["additives"],
+      lede: "What common additives are, every name they hide behind on an ingredients list, and where they turn up. The label names are highlighted so you can check a packet in the shop.",
+      extra: '<div class="hx-tipbox"><b>How to read a label:</b> ingredients are listed from most to least by weight. E-numbers are the European codes for additives, so E250 is sodium nitrite and E171 is titanium dioxide. A short list of foods you recognise is usually a good sign.</div>' });
+  }
+  function lifestyle(root, r) {
+    riskList(root, r, { page: "lifestyle", title: "Lifestyle & Environment", ladder: true, cats: ["lifestyle", "environment", "occupational"],
+      lede: "The everyday exposures with the strongest evidence behind them: weight, inactivity, sleep loss, stress, infections, oral health, sun, air pollution, radon and hazards at work." });
   }
 
   function food(root) {
@@ -243,17 +307,15 @@
       '<h2 class="hx-h2">Everyday African foods</h2>' + foods + '<h2 class="hx-h2">Cooking methods, from best to worst</h2>' + ladder, { here: "food" });
   }
 
-  var HKEY = "fea-afya-habits";
-  function habits(root) {
-    var today = new Date().toISOString().slice(0, 10), store = {};
-    try { store = JSON.parse(localStorage.getItem(HKEY) || "{}"); } catch (e) {}
+  var HKEY = "fea-afya-habits", DKEY = "fea-afya-daynotes";
+  function dayKey(d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); }
+  function lastDays(n) { var out = [], d = new Date(); for (var i = 0; i < n; i++) { out.push(dayKey(d)); d.setDate(d.getDate() - 1); } return out; }
+  function tracker(root) {
+    var today = dayKey(new Date()), store = getJ(HKEY), notes = getJ(DKEY);
     var done = store[today] || [];
     var tags = []; H.HABITS.forEach(function (h) { if (tags.indexOf(h.tag) < 0) tags.push(h.tag); });
-    function streak() {
-      var n = 0, d = new Date();
-      for (;;) { var k = d.toISOString().slice(0, 10); if ((store[k] || []).length >= 8) { n++; d.setDate(d.getDate() - 1); } else break; }
-      return n;
-    }
+    function streak() { var n = 0; lastDays(366).some(function (k) { if ((store[k] || []).length >= 8) { n++; return false; } return k !== today; }); return n; }
+    function weekAvg() { var t = 0; lastDays(7).forEach(function (k) { t += (store[k] || []).length; }); return Math.round(t / 7 / H.HABITS.length * 100); }
     function draw() {
       var list = tags.map(function (tag) {
         return '<div class="hx-hgroup"><h3>' + esc(tag) + "</h3>" + H.HABITS.filter(function (h) { return h.tag === tag; }).map(function (h) {
@@ -261,37 +323,88 @@
           return '<label class="hx-habit' + (on ? " on" : "") + '"><input type="checkbox" data-id="' + esc(h.id) + '"' + (on ? " checked" : "") + '><span class="hx-check" aria-hidden="true">✓</span><span><b>' + esc(h.label) + "</b><small>" + esc(h.sub || "") + "</small></span></label>";
         }).join("") + "</div>";
       }).join("");
-      var s = streak();
-      root.querySelector("#hxTracker").innerHTML = '<div class="hx-track-head">' + ring(done.length, H.HABITS.length) + '<div><h3>Today</h3><p>' + (done.length === H.HABITS.length ? "Every habit done today. Wonderful." : done.length >= 8 ? "A strong day. Keep going." : "Tick what you have done today. It saves on this device only.") + "</p>" + (s ? '<p class="hx-streak">🔥 ' + s + " day" + (s > 1 ? "s" : "") + " in a row with 8 or more</p>" : "") + '</div></div><div class="hx-habits">' + list + "</div>";
+      var pct = Math.round(done.length / H.HABITS.length * 100), s = streak();
+      root.querySelector("#hxTracker").innerHTML = '<div class="hx-track-head">' + ring(done.length, H.HABITS.length) +
+        '<div class="hx-track-t"><h3>Your daily check-in</h3><p class="muted">' + new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "</p>" +
+        '<div class="hx-kpis"><div><b>' + pct + '%</b><span>today</span></div><div><b>' + s + '</b><span>day streak (8+ habits)</span></div><div><b>' + weekAvg() + '%</b><span>7-day average</span></div></div></div>' +
+        '<div class="hx-track-btns"><button type="button" class="btn-soft" id="hxPrint">🖨️ Print weekly summary</button><button type="button" class="btn-soft" id="hxReset">Clear today</button></div></div>' +
+        '<div class="hx-habits">' + list + "</div>" +
+        '<div class="hx-daynote"><h4>Today\'s note</h4><textarea id="hxDayNote" rows="3" maxlength="2000" placeholder="How did today go? Symptoms, sleep, mood, meals. Saved on this device only.">' + esc(notes[today] || "") + '</textarea><button type="button" class="btn-soft" id="hxSaveNote">Save note</button></div>' +
+        '<p class="hx-note">Your ticks and notes are stored only in this browser on this device. Nothing is sent anywhere.</p>';
       root.querySelectorAll("#hxTracker input").forEach(function (cb) { cb.onchange = function () {
         var id = cb.dataset.id; done = done.filter(function (x) { return x !== id; }); if (cb.checked) done.push(id);
-        store[today] = done; try { localStorage.setItem(HKEY, JSON.stringify(store)); } catch (e) {}
-        draw();
+        store[today] = done; setJ(HKEY, store); draw();
       }; });
+      root.querySelector("#hxReset").onclick = function () { done = []; store[today] = []; setJ(HKEY, store); draw(); };
+      root.querySelector("#hxSaveNote").onclick = function () { var v = root.querySelector("#hxDayNote").value.trim(); if (v) notes[today] = v; else delete notes[today]; setJ(DKEY, notes); this.textContent = "Saved ✓"; };
+      root.querySelector("#hxPrint").onclick = printSummary;
     }
-    var props = '<div class="hx-props">' + H.PROPOSALS.map(function (p, i) {
-      return '<div class="hx-prop"><span class="hx-prop-ic" aria-hidden="true">' + esc(p.ic) + '</span><div><h3><span class="hx-prop-n">' + (i + 1) + ".</span> " + esc(p.h) + "</h3><p>" + esc(p.p) + '</p><p class="hx-ev">Source: ' + esc(p.ev) + "</p></div></div>";
-    }).join("") + "</div>";
-    root.innerHTML = shell("Daily habits", "Daily habits", '<p class="hx-lede">Small things done most days add up to more healthy years. Use the tracker for today, then read the 24 actions with the strongest evidence behind them.</p><div id="hxTracker" class="hx-tracker"></div><h2 class="hx-h2">24 actions with strong evidence</h2>' + props, { here: "habits" });
+    root.innerHTML = shell("Daily Habit Tracker", "Habit tracker", '<p class="hx-lede">Small things done most days add up to more healthy years. Tick the habits you kept today, watch your streak and weekly average, and print a summary to take to your doctor.</p><div id="hxTracker" class="hx-tracker"></div>' +
+      '<p><a class="btn-soft" href="#/afya/proposals">📋 Read the 24 evidence-based proposals behind these habits</a></p>', { here: "tracker" });
     draw();
+  }
+  function proposals(root) {
+    root.innerHTML = shell("24 Evidence-Based Proposals", "Proposals", '<p class="hx-lede">Practical, peer-reviewed practices, from Mediterranean-style eating to radon testing, each tied to its main supporting study.</p><div class="hx-props">' + H.PROPOSALS.map(function (p, i) {
+      return '<div class="hx-prop"><span class="hx-prop-ic" aria-hidden="true">' + esc(p.ic) + '</span><div><h3><span class="hx-prop-n">' + (i + 1) + ".</span> " + esc(p.h) + "</h3><p>" + esc(p.p) + '</p><p class="hx-ev">Source: ' + esc(p.ev) + "</p>" + acts("prop:" + i, p.h, "#/afya/proposals") + "</div></div>";
+    }).join("") + "</div>", { here: "proposals" });
+  }
+  function printSummary() {
+    var store = getJ(HKEY), notes = getJ(DKEY), saved = getJ(SKEY), enotes = getJ(NKEY), days = lastDays(7).reverse();
+    var name = function (id) { var h = H.HABITS.filter(function (x) { return x.id === id; })[0]; return h ? h.label : id; };
+    var rows = days.map(function (k) { var d = store[k] || []; return "<tr><td>" + k + "</td><td>" + d.length + " / " + H.HABITS.length + "</td><td>" + esc(d.map(name).join(", ")) + "</td></tr>"; }).join("");
+    var dn = days.filter(function (k) { return notes[k]; }).map(function (k) { return "<li><b>" + k + ":</b> " + esc(notes[k]) + "</li>"; }).join("");
+    var sv = Object.keys(saved).map(function (k) { return "<li><b>" + esc(saved[k].title) + "</b>" + (enotes[k] ? "<br><i>" + esc(enotes[k]) + "</i>" : "") + "</li>"; }).join("");
+    var html = '<!doctype html><meta charset="utf-8"><title>Afya (Health) summary</title><style>body{font:14px/1.5 system-ui,sans-serif;margin:32px;color:#222}h1{font-size:22px}h2{font-size:16px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}small{color:#666}</style>' +
+      "<h1>Afya (Health): weekly habit summary</h1><small>Printed " + new Date().toLocaleString() + " from Forte EA. General health education, not medical advice.</small>" +
+      "<h2>Habits kept, last 7 days</h2><table><tr><th>Date</th><th>Done</th><th>Habits</th></tr>" + rows + "</table>" +
+      (dn ? "<h2>Daily notes</h2><ul>" + dn + "</ul>" : "") + (sv ? "<h2>Saved entries and notes</h2><ul>" + sv + "</ul>" : "") +
+      "<script>window.onload=function(){window.print()}<\/script>";
+    var w = window.open("", "_blank");
+    if (w) { w.document.write(html); w.document.close(); } else alert("Please allow pop-ups to print the summary.");
+  }
+
+  function mine(root) {
+    var saved = getJ(SKEY), enotes = getJ(NKEY);
+    var keys = Object.keys(saved).sort(function (a, b) { return (saved[b].at || 0) - (saved[a].at || 0); });
+    var list = keys.length ? '<div class="hx-mine">' + keys.map(function (k) {
+      return '<div class="hx-mine-i"><a href="' + esc(saved[k].href) + '"><b>' + esc(saved[k].title) + "</b></a>" + (enotes[k] ? '<p class="hx-mine-n">✎ ' + esc(enotes[k]) + "</p>" : "") + '<button type="button" class="hx-act" data-unsave="' + esc(k) + '">Remove</button></div>';
+    }).join("") + "</div>" : '<p class="muted">Nothing saved yet. Tap ☆ Save on any entry, remedy, medicine or tip to keep it here.</p>';
+    root.innerHTML = shell("My health file", "My health file", '<p class="hx-lede">Your saved entries and private notes. Everything here stays in this browser on this device.</p>' +
+      '<div class="hx-ctas"><button type="button" class="btn-soft btn-primary" id="hxPrint2">🖨️ Print for my doctor</button><a class="btn-soft" href="#/afya/tracker">Open the habit tracker</a></div>' + list, { here: "mine" });
+    root.querySelector("#hxPrint2").onclick = printSummary;
+    root.querySelectorAll("[data-unsave]").forEach(function (b) { b.onclick = function () { var s = getJ(SKEY); delete s[b.dataset.unsave]; setJ(SKEY, s); mine(root); }; });
+  }
+
+  function community(root) {
+    root.innerHTML = shell("Community Q&A", "Community Q&A", '<p class="hx-lede">Ask your own health questions, share what has helped you, and read what others are asking, in the Health Q&A room of the Forte EA world chat. Anyone can read; you join with a name and country to post.</p>' +
+      '<div class="hx-warn soft"><span aria-hidden="true">🤝</span><div><p><b>Answers come from other people, not doctors.</b> Be kind, never share private medical records, phone numbers or addresses, and check anything important with a qualified health worker. In an emergency, call your local emergency number.</p></div></div>' +
+      '<div class="hx-ctas"><a class="btn-soft btn-primary" href="#/chat?room=afya">💬 Open the Health Q&A room</a><a class="btn-soft" href="#/afya/mine">🗂️ My notes on entries</a></div>' +
+      '<h2 class="hx-h2">Good questions to start with</h2><ul class="hx-qs">' + [
+        "What traditional foods from your country do you eat to stay healthy?",
+        "How do you keep your blood pressure in check?",
+        "What has helped you sleep better?",
+        "How do you cook with less salt and fewer stock cubes?",
+        "What helps you through stressful seasons?"
+      ].map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>" +
+      '<p class="hx-note">Tip: you can also add a private note to any entry in Afya with ✎ Add a note. Notes stay on your device.</p>', { here: "community" });
   }
 
   function remedies(root) {
-    root.innerHTML = shell("Natural remedies", "Natural remedies", '<p class="hx-lede">Many traditional remedies have been tested in modern studies. Here is what the evidence says about sixteen of them, and how they are usually prepared.</p>' +
+    root.innerHTML = shell("Natural Remedies", "Natural remedies", '<p class="hx-lede">Many traditional remedies have been tested in modern studies. Here is what the evidence says about sixteen of them, and how they are usually prepared.</p>' +
       '<div class="hx-warn soft"><span aria-hidden="true">⚖️</span><div><p><b>Natural does not always mean safe.</b> Herbs can interact with medicines, and some are not safe in pregnancy or for children. Talk to a health worker before using a remedy alongside a prescribed medicine, and never use one in place of treatment for malaria, infections or other serious illness.</p></div></div>' +
       '<div class="hx-rems">' + H.REMEDIES.map(function (m) {
-        return '<article class="hx-rem"><div class="hx-rem-h"><span class="hx-rem-ic" aria-hidden="true">' + esc(m.ic) + "</span><div><h3>" + esc(m.name) + '</h3><i>' + esc(m.sub) + "</i></div></div><h4>What the evidence shows</h4><p>" + rich(m.uses) + "</p><h4>How it is used</h4><p>" + rich(m.how) + '</p><p class="hx-ev">Evidence: ' + esc(m.ev) + "</p></article>";
+        return '<article class="hx-rem"><div class="hx-rem-h"><span class="hx-rem-ic" aria-hidden="true">' + esc(m.ic) + "</span><div><h3>" + esc(m.name) + '</h3><i>' + esc(m.sub) + "</i></div></div><h4>What the evidence shows</h4><p>" + rich(m.uses) + "</p><h4>How it is used</h4><p>" + rich(m.how) + '</p><p class="hx-ev">Evidence: ' + esc(m.ev) + "</p>" + acts("rem:" + m.name, m.name + " (remedy)", "#/afya/remedies") + "</article>";
       }).join("") + "</div>", { here: "remedies" });
   }
 
   var MED_CAT = { pain: "Pain & fever", antimalarial: "Malaria", antibiotic: "Antibiotics & infections", allergy: "Allergy", respiratory: "Breathing", gi: "Stomach & gut", metabolic: "Diabetes", cardio: "Heart & blood pressure", mental: "Anxiety & sleep" };
   function medicines(root) {
     var cats = []; H.MEDICINES.forEach(function (m) { if (cats.indexOf(m.cat) < 0) cats.push(m.cat); });
-    root.innerHTML = shell("Medicines guide", "Medicines guide", '<p class="hx-lede">What eighteen common medicines are for, the brand names you may see, and the side effects worth knowing.</p>' +
+    root.innerHTML = shell("Medicines Guide", "Medicines guide", '<p class="hx-lede">What eighteen common medicines are for, the brand names you may see, and the side effects worth knowing.</p>' +
       '<div class="hx-warn"><span aria-hidden="true">💊</span><div><h3>About doses</h3><p>The right dose depends on age, weight, pregnancy and other health conditions, so this guide does not give doses. Follow the label or ask a pharmacist or doctor. Antibiotics, antimalarials, diazepam, and medicines for blood pressure, cholesterol or diabetes need a prescriber, and should never be stopped suddenly without advice.</p></div></div>' +
       cats.map(function (c) {
         return '<h2 class="hx-h2">' + esc(MED_CAT[c] || c) + '</h2><div class="hx-meds">' + H.MEDICINES.filter(function (m) { return m.cat === c; }).map(function (m) {
-          return '<details class="hx-med"><summary><b>' + esc(m.name) + '</b><span>' + esc(m.use) + '</span></summary><div class="hx-med-b"><p><b>Brand names you may see:</b> ' + esc(m.brands) + "</p><h4>Side effects to know</h4><ul>" + (m.sideEffects || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" + (m.note ? '<p class="hx-medn">' + esc(m.note) + "</p>" : "") + "</div></details>";
+          return '<details class="hx-med"><summary><b>' + esc(m.name) + '</b><span>' + esc(m.use) + '</span></summary><div class="hx-med-b"><p><b>Brand names you may see:</b> ' + esc(m.brands) + "</p><h4>Side effects to know</h4><ul>" + (m.sideEffects || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" + (m.note ? '<p class="hx-medn">' + esc(m.note) + "</p>" : "") + acts("med:" + m.id, m.name, "#/afya/medicines") + "</div></details>";
         }).join("") + "</div>";
       }).join(""), { here: "medicines" });
   }
@@ -299,7 +412,7 @@
   function quiz(root, id) {
     var Q = H.QUIZZES.filter(function (q) { return q.id === id; })[0];
     if (!Q) {
-      root.innerHTML = shell("Health quizzes", "Quizzes", '<p class="hx-lede">Eight short quizzes. Each answer comes with a one-line explanation, so you learn as you go.</p><div class="hx-quizzes">' + H.QUIZZES.map(function (q, i) {
+      root.innerHTML = shell("Knowledge Quizzes", "Quizzes", '<p class="hx-lede">Eight short quizzes. Each answer comes with a one-line explanation, so you learn as you go.</p><div class="hx-quizzes">' + H.QUIZZES.map(function (q, i) {
         return '<a class="hx-quizcard" href="#/afya/quiz/' + esc(q.id) + '"><span class="hx-quiz-n">' + (i + 1) + "</span><b>" + esc(q.title) + "</b><span>" + q.questions.length + " questions</span></a>";
       }).join("") + "</div>", { here: "quiz" });
       return;
@@ -329,7 +442,7 @@
   }
 
   function encourage(root) {
-    root.innerHTML = shell("Encouragement", "Encouragement", '<p class="hx-lede">Health is more than the body. For hard seasons of worry, grief, exhaustion or doubt, here are words of scripture and reflection. If you are struggling to cope, please talk to someone you trust or a health worker today.</p><div class="hx-scrips">' + H.SCRIPTURES.map(function (s) {
+    root.innerHTML = shell("Faith & Encouragement", "Faith & Encouragement", '<p class="hx-lede">Health is more than the body. For hard seasons of worry, grief, exhaustion or doubt, here are words of scripture and reflection. If you are struggling to cope, please talk to someone you trust or a health worker today.</p><div class="hx-scrips">' + H.SCRIPTURES.map(function (s) {
       return '<article class="hx-scrip"><div class="hx-scrip-h"><span aria-hidden="true">' + esc(s.icon) + "</span><h3>" + esc(s.theme) + "</h3></div><p>" + esc(s.intro) + "</p>" +
         (s.quote ? '<blockquote><p>' + esc(s.quote.text) + "</p><cite>" + esc(s.quote.ref) + " (King James Version)</cite></blockquote>" : "") +
         (s.refs && s.refs.length ? '<p class="hx-refs"><b>Read also:</b> ' + esc(s.refs.join(" · ")) + "</p>" : "") +
@@ -353,14 +466,21 @@
   }
 
   /* ---------------------------------------------------------- route */
+  var wired = new WeakSet();
   FEA.route("afya", function (root, r) {
+    if (!wired.has(root)) { wireActs(root); wired.add(root); }
     loading(root);
     load().then(function () {
       var p = r.parts[0] || "";
       if (p === "body") body(root, r.parts[1]);
-      else if (p === "risks") risks(root, r);
+      else if (p === "library" || p === "risks") library(root, r);
+      else if (p === "additives") additives(root, r);
+      else if (p === "lifestyle") lifestyle(root, r);
+      else if (p === "proposals") proposals(root);
+      else if (p === "tracker" || p === "habits") tracker(root);
+      else if (p === "community") community(root);
+      else if (p === "mine") mine(root);
       else if (p === "food") food(root);
-      else if (p === "habits") habits(root);
       else if (p === "remedies") remedies(root);
       else if (p === "medicines") medicines(root);
       else if (p === "quiz") quiz(root, r.parts[1]);
@@ -373,7 +493,7 @@
 
   /* search entries that need no data file */
   window.FORTE_AFYA_INDEX = [
-    ["Afya: health & wellbeing", "Body, risks, food, habits, remedies, medicines, quizzes", "health wellbeing afya medicine body", "#/afya"],
+    ["Afya (Health)", "Body, risks, food, habits, remedies, medicines, quizzes", "health wellbeing afya medicine body", "#/afya"],
     ["Heart & circulation", "Afya · blood pressure, cholesterol", "heart blood pressure hypertension cholesterol stroke", "#/afya/body/heart"],
     ["Brain & mind", "Afya · memory, dementia, mental health", "brain mind dementia memory mental", "#/afya/body/brain"],
     ["Gut & digestion", "Afya · fibre, microbiome", "gut digestion stomach fibre microbiome", "#/afya/body/gut"],
@@ -383,9 +503,14 @@
     ["Sleep", "Afya · sleep cycle, habits", "sleep insomnia rest cycle", "#/afya/body/sleep"],
     ["Women's health", "Afya", "women woman female maternal", "#/afya/body/women"],
     ["Men's health", "Afya", "men man male prostate", "#/afya/body/men"],
-    ["Know the risks: cancer and disease", "Afya · IARC groups", "cancer carcinogen risk iarc processed meat alcohol tobacco aflatoxin", "#/afya/risks"],
+    ["The Carcinogen Library", "Afya (Health) · IARC groups", "cancer carcinogen risk iarc processed meat alcohol tobacco aflatoxin know the risks", "#/afya/library"],
+    ["Food Additives Decoded", "Afya (Health) · label names", "additives e-numbers aspartame msg nitrite carrageenan titanium dioxide labels", "#/afya/additives"],
+    ["Lifestyle & Environment", "Afya (Health)", "obesity inactivity stress air pollution radon sun work exposure", "#/afya/lifestyle"],
+    ["24 Evidence-Based Proposals", "Afya (Health)", "proposals prevention advice", "#/afya/proposals"],
+    ["Community health Q&A", "Afya (Health) · ask a question", "community question ask health forum", "#/afya/community"],
+    ["My health file", "Afya (Health) · saved entries and notes", "saved notes print doctor", "#/afya/mine"],
     ["Eat well, the African way", "Afya · foods and cooking methods", "diet food nutrition african plate cooking", "#/afya/food"],
-    ["Daily health habits tracker", "Afya", "habits tracker exercise water", "#/afya/habits"],
+    ["Daily Habit Tracker", "Afya", "habits tracker exercise water", "#/afya/tracker"],
     ["Natural remedies", "Afya · evidence", "remedies herbs ginger moringa hibiscus", "#/afya/remedies"],
     ["Medicines guide", "Afya · uses and side effects", "medicine medicines drugs paracetamol malaria antibiotic", "#/afya/medicines"],
     ["Health quizzes", "Afya", "quiz health test", "#/afya/quiz"]
