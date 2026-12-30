@@ -41,6 +41,7 @@
         '<a class="btn-soft" href="#/compare/' + c.id + '">' + FEA.icon("scale") + " Compare</a>" +
         '<a class="btn-soft" href="#/chat?c=' + c.id + '">' + FEA.icon("chat") + " Chat with people from here</a>" +
         '<a class="btn-soft btn-econ" href="' + FEA.econLink(c).href + '">' + FEA.icon("economy") + (FEA.ECON_KEY[c.id] ? " Economic report ↗" : " Economics ↗") + "</a>" +
+        '<a class="btn-soft" href="' + FEA.mailto("Forte EA: a fact or correction for " + c.name) + '">' + FEA.icon("text") + " Suggest a fact</a>" +
         '<button type="button" class="btn-soft fold-all" id="foldAll">Open all sections</button>' +
       "</div></div>" +
       '<div class="cx-head-r"><div class="locator" id="locator">' + M.svg({ focus: [c.id], pad: 1.6, highlight: hlOne(c), title: "Where " + c.name + " is", cls: "fmap-loc" }) + "</div>" +
