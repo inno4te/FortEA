@@ -39,7 +39,7 @@
       '<div class="badges">' + badges.map(function (b) { return '<span class="badge">' + b + "</span>"; }).join("") + "</div>" +
       '<div class="cx-actions"><a class="btn-soft" href="#/games/quiz/' + c.id + '">' + FEA.icon("game") + " Test yourself</a>" +
         '<a class="btn-soft" href="#/compare/' + c.id + '">' + FEA.icon("scale") + " Compare</a>" +
-        (FEA.ECON_KEY[c.id] ? '<a class="btn-soft" href="../country.html?c=' + FEA.ECON_KEY[c.id] + '">' + FEA.icon("economy") + " Economic report ↗</a>" : "") +
+        '<a class="btn-soft btn-econ" href="' + FEA.econLink(c).href + '">' + FEA.icon("economy") + (FEA.ECON_KEY[c.id] ? " Economic report ↗" : " Economics ↗") + "</a>" +
         '<button type="button" class="btn-soft fold-all" id="foldAll">Open all sections</button>' +
       "</div></div>" +
       '<div class="cx-head-r"><div class="locator" id="locator">' + M.svg({ focus: [c.id], pad: 1.6, highlight: hlOne(c), title: "Where " + c.name + " is", cls: "fmap-loc" }) + "</div>" +
@@ -50,6 +50,7 @@
     var cityList = (window.FORTE_CITIES || {})[c.id] || [];
     var capCity = cityList.filter(function (x) { return x[4]; })[0] || null;
     var cur = (c.currencies || []).map(function (x) { return esc(x.name) + " (" + esc(x.code) + (x.symbol ? ", " + esc(x.symbol) : "") + ")"; }).join("; ");
+    html += '<div class="econ-wrap econ-cx">' + FEA.econBanner(c) + "</div>";
     html += '<div class="cx-body"><nav class="toc" id="toc" aria-label="On this page"></nav><div class="sections">';
     toc.push(["facts", "Key facts", "table"]);
     html += '<div class="section-block" id="sec-facts"><h2>' + FEA.icon("table") + "Key facts</h2>" +
