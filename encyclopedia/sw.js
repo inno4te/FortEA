@@ -2,7 +2,7 @@
    The app and its data are saved on the device after the first visit, so the
    encyclopedia keeps working with a weak or missing connection. Live figures
    from the World Bank, Wikidata and Wikipedia still need a connection. */
-var VERSION = "fea-v4-2026-12-30";
+var VERSION = "fea-v5-2026-12-30";
 var CORE = [
   "./", "index.html", "style.css", "atlas.css", "../forte-soft.css", "../forte-soft.js", "app.js", "icon.svg", "manifest.webmanifest",
   "js/map.js", "js/charts.js", "js/live.js", "js/core.js", "js/streets.js", "js/views-home.js", "js/views-country.js", "js/views-atlas.js", "js/views-learn.js", "js/games.js",

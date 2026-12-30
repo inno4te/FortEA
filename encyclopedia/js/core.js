@@ -405,9 +405,8 @@
 
   FEA.footer = function () {
     return '<footer class="site-footer"><div class="wrap">' +
-      '<div>Forte EA, Encyclopedia Africa &amp; the World. A living reference; corrections and deeper sourcing welcome. <a href="#/sources">Sources, data and licences</a></div>' +
-      '<div class="ft-by">A free encyclopedia by Innocent Forteh</div>' +
-      '<div>Built with IF Consulting · inno4te · Team21 Academy</div></div></footer>';
+      '<div>Forte EA, Encyclopedia Africa &amp; the World.</div>' +
+      '<div class="ft-by">A free encyclopedia by Innocent</div></div></footer>';
   };
 
   FEA.start = function () {
