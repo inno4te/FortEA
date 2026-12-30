@@ -40,6 +40,7 @@
       '<div class="cx-actions"><a class="btn-soft" href="#/games/quiz/' + c.id + '">' + FEA.icon("game") + " Test yourself</a>" +
         '<a class="btn-soft" href="#/compare/' + c.id + '">' + FEA.icon("scale") + " Compare</a>" +
         (FEA.ECON_KEY[c.id] ? '<a class="btn-soft" href="../country.html?c=' + FEA.ECON_KEY[c.id] + '">' + FEA.icon("economy") + " Economic report ↗</a>" : "") +
+        '<button type="button" class="btn-soft fold-all" id="foldAll">Open all sections</button>' +
       "</div></div>" +
       '<div class="cx-head-r"><div class="locator" id="locator">' + M.svg({ focus: [c.id], pad: 1.6, highlight: hlOne(c), title: "Where " + c.name + " is", cls: "fmap-loc" }) + "</div>" +
       '<div class="locator-mini">' + M.svg({ view: "world", highlight: hlOne(c), title: "World position", cls: "fmap-mini", graticule: false }) + "</div></div></div>";
@@ -47,7 +48,7 @@
     /* --- facts --- */
     var p = FEA.popAt(c.id);
     var cur = (c.currencies || []).map(function (x) { return esc(x.name) + " (" + esc(x.code) + (x.symbol ? ", " + esc(x.symbol) : "") + ")"; }).join("; ");
-    html += '<div class="cx-body"><nav class="toc" id="toc"></nav><div class="sections">';
+    html += '<div class="cx-body"><nav class="toc" id="toc" aria-label="On this page"></nav><div class="sections">';
     toc.push(["facts", "Key facts", "table"]);
     html += '<div class="section-block" id="sec-facts"><h2>' + FEA.icon("table") + "Key facts</h2>" +
       '<div class="facts">' +
@@ -111,14 +112,9 @@
         (evts.length ? '<div class="sub-h">On the timeline</div><ul class="mini-tl">' + evts.map(function (x) { return '<li><a href="#/timeline?e=' + x[1] + '"><b>' + FEA.year(x[0].year) + "</b> " + esc(x[0].title) + "</a></li>"; }).join("") + "</ul>" : "") +
       "</div>";
     }
-    /* --- holidays --- */
-    var H = window.FORTE_HOLIDAYS, hl = H && H.list[c.id];
-    if (hl) {
-      toc.push(["holidays", "Public holidays " + H.year, "calendar"]);
-      html += '<div class="section-block" id="sec-holidays"><h2>' + FEA.icon("calendar") + "Public holidays " + H.year + '</h2><div class="hol-grid">' +
-        hl.map(function (h) { var d = new Date(h[0] + "T12:00:00"); return '<div class="hol"><div class="hol-d">' + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '</div><div class="hol-n">' + esc(h[1]) + "</div></div>"; }).join("") +
-        '</div><p class="section-note">Dates of Islamic holidays depend on the sighting of the moon and can move by a day. Source: date-holidays (CC BY-SA 4.0).</p></div>';
-    }
+    /* --- holidays (loaded on demand to keep the first page light) --- */
+    toc.push(["holidays", "Public holidays", "calendar"]);
+    html += '<div class="section-block" id="sec-holidays"><h2>' + FEA.icon("calendar") + 'Public holidays <span id="holYear"></span></h2><div id="holBody"><p class="muted">Loading holidays…</p></div></div>';
     /* --- sources --- */
     toc.push(["sources", "Sources & credits", "ancient"]);
     html += '<div class="section-block" id="sec-sources"><h2>' + FEA.icon("ancient") + "Sources &amp; credits</h2><div class=\"sources-box\">" +
@@ -126,9 +122,9 @@
       "<strong>Facts and data:</strong> country facts from mledoze/countries (ODbL); map from Natural Earth (public domain); flags from flag-icons (MIT); figures from World Bank Open Data (CC BY 4.0), fetched live; leaders from Wikidata (CC0), fetched live; overview text from Wikipedia (CC BY-SA 4.0) and photographs from Wikimedia Commons, each credited where shown. " +
       '<a href="#/sources">Full list of sources and licences</a>.</div></div>';
 
-    html += "</div></div>" + FEA.footer();
+    html += "</div></div>" + prevNext(c) + FEA.footer();
     root.innerHTML = html;
-    root.querySelector("#toc").innerHTML = toc.map(function (t) { return '<div class="toc-item" data-target="sec-' + t[0] + '">' + FEA.icon(t[2]) + "<span>" + esc(t[1]) + "</span></div>"; }).join("");
+    root.querySelector("#toc").innerHTML = '<div class="toc-h">On this page</div>' + toc.map(function (t) { return '<button type="button" class="toc-item" data-target="sec-' + t[0] + '">' + FEA.icon(t[2]) + "<span>" + esc(t[1]) + "</span></button>"; }).join("");
 
     M.wire(root.querySelector("#locator"), { onClick: function (id) { if (id !== c.id && FEA.INDEX[id]) FEA.go("/country/" + id); }, tip: FEA.tipFor, interactive: true });
     root.querySelector("#locator").querySelectorAll(".fm-c,.fm-dot").forEach(function (x) { x.classList.add("fm-i"); });
@@ -139,18 +135,74 @@
     if (c.au && FEA.POP[c.id]) wirePop(root, c);
 
     loadLive(root, c);
+    FEA.need("data/holidays.js").then(function () {
+      var H = window.FORTE_HOLIDAYS, hl = H && H.list[c.id], sec = root.querySelector("#sec-holidays");
+      if (!sec) return;
+      if (!hl) { sec.remove(); var ti = root.querySelector('.toc-item[data-target="sec-holidays"]'); if (ti) ti.remove(); return; }
+      root.querySelector("#holYear").textContent = H.year;
+      root.querySelector("#holBody").innerHTML = '<div class="hol-grid">' +
+        hl.map(function (h) { var d = new Date(h[0] + "T12:00:00"); return '<div class="hol"><div class="hol-d">' + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '</div><div class="hol-n">' + esc(h[1]) + "</div></div>"; }).join("") +
+        '</div><p class="section-note">Dates of Islamic holidays depend on the sighting of the moon and can move by a day. Source: date-holidays (CC BY-SA 4.0).</p>';
+    }).catch(function () { var hb = root.querySelector("#holBody"); if (hb) hb.innerHTML = '<p class="muted">Holidays could not be loaded right now.</p>'; });
+
+    /* Folding sections on small screens: facts stay open, the rest open on tap. */
+    var small = window.matchMedia("(max-width: 760px)").matches;
+    root.querySelectorAll(".section-block[id]").forEach(function (b) {
+      var h = b.querySelector("h2"); if (!h) return;
+      b.classList.add("foldable");
+      var body = document.createElement("div"); body.className = "fold-body"; body.id = b.id + "-body";
+      while (h.nextSibling) body.appendChild(h.nextSibling);
+      b.appendChild(body);
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "fold-btn"; btn.setAttribute("aria-controls", body.id);
+      while (h.firstChild) btn.appendChild(h.firstChild);
+      btn.insertAdjacentHTML("beforeend", '<span class="fold-chev" aria-hidden="true"></span>');
+      h.appendChild(btn);
+      var open = !small || b.id === "sec-facts" || b.id === "sec-" + focus;
+      setFold(b, open);
+      btn.addEventListener("click", function () { setFold(b, b.classList.contains("collapsed")); });
+    });
+    function setFold(b, open) { b.classList.toggle("collapsed", !open); var bt = b.querySelector(".fold-btn"); if (bt) bt.setAttribute("aria-expanded", String(open)); }
+    var allBtn = root.querySelector("#foldAll");
+    if (allBtn) allBtn.addEventListener("click", function () {
+      var anyClosed = !!root.querySelector(".section-block.collapsed");
+      root.querySelectorAll(".section-block.foldable").forEach(function (b) { setFold(b, anyClosed); });
+      allBtn.textContent = anyClosed ? "Close all sections" : "Open all sections";
+    });
 
     root.querySelectorAll(".toc-item").forEach(function (it) {
-      it.addEventListener("click", function () { var tg = document.getElementById(it.getAttribute("data-target")); if (tg) tg.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      it.addEventListener("click", function () {
+        var tg = document.getElementById(it.getAttribute("data-target"));
+        if (tg) { setFold(tg, true); tg.scrollIntoView({ behavior: "smooth", block: "start" }); var b = tg.querySelector(".fold-btn"); if (b) setTimeout(function () { b.focus({ preventScroll: true }); }, 400); }
+      });
     });
     if (focus) { var ft = document.getElementById("sec-" + focus); if (ft) setTimeout(function () { ft.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }
-    var blocks = Array.prototype.slice.call(root.querySelectorAll(".section-block[id]")), items = root.querySelectorAll(".toc-item");
-    window.onscroll = function () {
-      var pos = window.scrollY + 140, cur = null;
+    var blocks = Array.prototype.slice.call(root.querySelectorAll(".section-block[id]")), items = root.querySelectorAll(".toc-item"), last = null;
+    var onScroll = function () {
+      var pos = window.scrollY + 160, cur = null;
       blocks.forEach(function (b) { if (b.offsetTop <= pos) cur = b.id; });
-      items.forEach(function (i) { i.classList.toggle("active", i.getAttribute("data-target") === cur); });
+      if (cur === last) return; last = cur;
+      items.forEach(function (i) {
+        var on = i.getAttribute("data-target") === cur;
+        i.classList.toggle("active", on);
+        if (on && small) i.scrollIntoView({ block: "nearest", inline: "center" });
+      });
     };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    FEA.cleanup.push(function () { window.removeEventListener("scroll", onScroll); });
   });
+
+  /* Previous and next country within Africa, or within the same continent. */
+  function prevNext(c) {
+    var list = (c.au ? FEA.AFRICA : FEA.ALL.filter(function (x) { return x.continent === c.continent; })).slice()
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var i = list.findIndex(function (x) { return x.id === c.id; });
+    if (i < 0 || list.length < 2) return "";
+    var prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+    var scope = c.au ? "Africa" : c.continent;
+    return '<nav class="wrap pn-nav" aria-label="More countries in ' + esc(scope) + '">' +
+      '<a class="pn-link" href="#/country/' + prev.id + '"><span class="pn-dir">‹ Previous in ' + esc(scope) + "</span><span class=\"pn-name\">" + FEA.flag(prev.id, "flag-xs") + " " + esc(prev.name) + "</span></a>" +
+      '<a class="pn-link next" href="#/country/' + next.id + '"><span class="pn-dir">Next in ' + esc(scope) + " ›</span><span class=\"pn-name\">" + esc(next.name) + " " + FEA.flag(next.id, "flag-xs") + "</span></a></nav>";
+  }
 
   function hlOne(c) { var h = {}; h[c.id] = "fm-sel"; (c.borders || []).forEach(function (b) { h[b] = "fm-nb"; }); return h; }
 

@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E7E8EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2B2D3A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forte EA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Forte EA, Encyclopedia Africa &amp; the World</title>
 <meta name="description" content="Forte EA: a living encyclopedia of every country on Earth, with flags, maps, live figures and learning games, and deep coverage of Africa: kingdoms, peoples, languages, faith, colonial history, independence and culture.">
 <link rel="stylesheet" href="style.css">
@@ -14,35 +21,35 @@
 </head>
 <body>
 
-<div id="app"><p style="padding:40px;text-align:center">Loading the encyclopedia…</p></div>
+<main id="app"><p style="padding:40px;text-align:center">Loading the encyclopedia…</p></main>
+<noscript><p style="padding:20px;text-align:center">Forte EA needs JavaScript turned on.</p></noscript>
 
 <!-- In-depth African entries: each pushes into window.FORTE_DATA -->
-<script src="data/population.js"></script>
-<script src="data/north-africa.js"></script>
-<script src="data/west-africa.js"></script>
-<script src="data/central-africa.js"></script>
-<script src="data/east-africa.js"></script>
-<script src="data/southern-africa.js"></script>
+<script defer src="data/population.js"></script>
+<script defer src="data/north-africa.js"></script>
+<script defer src="data/west-africa.js"></script>
+<script defer src="data/central-africa.js"></script>
+<script defer src="data/east-africa.js"></script>
+<script defer src="data/southern-africa.js"></script>
 <!-- Extra chapters, timeline, peoples and kingdoms -->
-<script src="data/featured.js"></script>
-<script src="data/timeline.js"></script>
-<script src="data/peoples.js"></script>
-<script src="data/kingdoms.js"></script>
+<script defer src="data/featured.js"></script>
+<script defer src="data/timeline.js"></script>
+<script defer src="data/peoples.js"></script>
+<script defer src="data/kingdoms.js"></script>
 <!-- Open datasets, rebuilt by tools/build-data.mjs -->
-<script src="data/world.js"></script>
-<script src="data/geo.js"></script>
-<script src="data/holidays.js"></script>
+<script defer src="data/world.js"></script>
+<script defer src="data/geo.js"></script>
 
-<script src="js/map.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/live.js"></script>
-<script src="js/core.js"></script>
-<script src="js/views-home.js"></script>
-<script src="js/views-country.js"></script>
-<script src="js/views-atlas.js"></script>
-<script src="js/views-learn.js"></script>
-<script src="js/games.js"></script>
-<script src="app.js"></script>
-<script src="../forte-soft.js"></script>
+<script defer src="js/map.js"></script>
+<script defer src="js/charts.js"></script>
+<script defer src="js/live.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/views-home.js"></script>
+<script defer src="js/views-country.js"></script>
+<script defer src="js/views-atlas.js"></script>
+<script defer src="js/views-learn.js"></script>
+<script defer src="js/games.js"></script>
+<script defer src="app.js"></script>
+<script defer src="../forte-soft.js"></script>
 </body>
 </html>

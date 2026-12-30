@@ -153,13 +153,53 @@
       if (window.FEA && window.FEA.cleanup) window.FEA.cleanup.push(function () { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); });
       var ctr = document.createElement("div");
       ctr.className = "fm-ctrl";
-      ctr.innerHTML = '<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="home" aria-label="Reset view">&#8634;</button>';
+      ctr.innerHTML = '<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="home" aria-label="Reset view">&#8634;</button>' +
+        (opts.list === false ? "" : '<button type="button" data-z="list" class="fm-list-btn" aria-label="Show the map as a list" aria-expanded="false">&#9776;</button>');
       container.appendChild(ctr);
       ctr.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         var z = b.getAttribute("data-z");
+        if (z === "list") { toggleList(b); return; }
         if (z === "in") zoom(1 / 1.5); else if (z === "out") zoom(1.5); else setVB(home.slice());
       });
+    }
+    /* A list version of the map, for screen readers, keyboards and small screens. */
+    var listEl = null;
+    function plain(html) { var d = document.createElement("div"); d.innerHTML = html || ""; return d.textContent.replace(/\s+/g, " ").trim(); }
+    function toggleList(btn) {
+      if (listEl) { listEl.remove(); listEl = null; btn.setAttribute("aria-expanded", "false"); return; }
+      var FEA = window.FEA || {}, seen = {}, rows = [];
+      el.querySelectorAll(".fm-i[data-id]").forEach(function (p) {
+        var id = p.getAttribute("data-id"); if (seen[id]) return; seen[id] = 1;
+        var c = FEA.INDEX && FEA.INDEX[id];
+        var name = c ? c.name : id;
+        var info = opts.tip ? plain(opts.tip(id)) : "";
+        if (info.indexOf(name) === 0) info = info.slice(name.length).trim();
+        rows.push({ id: id, name: name, info: info, kind: "c" });
+      });
+      el.querySelectorAll(".fm-pt").forEach(function (c, i) {
+        var t = c.querySelector("title"); rows.push({ id: "pt" + i, name: t ? t.textContent : "Place", info: "", kind: "p", node: c });
+      });
+      rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      listEl = document.createElement("div");
+      listEl.className = "fm-list";
+      listEl.innerHTML = '<div class="fm-list-head"><input type="search" placeholder="Filter ' + rows.length + ' places" aria-label="Filter the list"><button type="button" class="fm-list-x" aria-label="Back to the map">Map</button></div>' +
+        '<ul>' + rows.map(function (r, i) { return '<li><button type="button" data-i="' + i + '"><b>' + r.name.replace(/</g, "&lt;") + "</b>" + (r.info ? "<span>" + r.info.replace(/</g, "&lt;") + "</span>" : "") + "</button></li>"; }).join("") + "</ul>";
+      container.appendChild(listEl);
+      btn.setAttribute("aria-expanded", "true");
+      var inp = listEl.querySelector("input");
+      inp.addEventListener("input", function () {
+        var q = inp.value.toLowerCase();
+        listEl.querySelectorAll("li").forEach(function (li) { li.style.display = li.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none"; });
+      });
+      listEl.querySelector(".fm-list-x").onclick = function () { toggleList(btn); btn.focus(); };
+      listEl.querySelector("ul").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-i]"); if (!b) return;
+        var r = rows[+b.getAttribute("data-i")];
+        if (r.kind === "p") r.node.dispatchEvent(new MouseEvent("click", { bubbles: false }));
+        else if (opts.onClick) opts.onClick(r.id, el.querySelector('[data-id="' + r.id + '"]'), e);
+      });
+      setTimeout(function () { inp.focus(); }, 20);
     }
     function toSvg(e) {
       var r = el.getBoundingClientRect();
