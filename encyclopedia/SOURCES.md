@@ -1,0 +1,27 @@
+# Sources and licences
+
+## Original writing
+The nine history lenses, the featured-country chapters, the timeline, the peoples and
+language families, and the kingdoms gallery are Forte EA's own writing. Population figures
+for peoples and dates for early states are rounded estimates.
+
+## Bundled open data
+| Data | Source | Licence |
+|---|---|---|
+| Country facts (`data/world.js`) | [mledoze/countries](https://github.com/mledoze/countries) via `world-countries` | ODbL 1.0. The derived `world.js` is shared under the same licence |
+| Map paths (`data/geo.js`) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m via `world-atlas` | Public domain (package ISC) |
+| Flags (`flags/`) | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
+| Public holidays (`data/holidays.js`) | [date-holidays](https://github.com/commenthol/date-holidays) | ISC code, CC BY-SA 4.0 data |
+| African population baselines (`data/population.js`) | World Bank Open Data; UN DESA WPP for Western Sahara | CC BY 4.0 |
+
+Boundaries are shown for reference and imply no position on any disputed territory.
+Somaliland is drawn within Somalia and Western Sahara is drawn separately, following
+African Union membership.
+
+## Live data (fetched in the visitor's browser)
+| Data | Source | Licence |
+|---|---|---|
+| Indicators and time series | [World Bank Open Data API](https://datahelpdesk.worldbank.org/knowledgebase/topics/125589) | CC BY 4.0 |
+| Heads of state and government, form of government, anthem, motto | [Wikidata](https://www.wikidata.org/) | CC0 |
+| Overview paragraph | [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/) | CC BY-SA 4.0, linked to the article |
+| Photographs | [Wikimedia Commons](https://commons.wikimedia.org/) | Per file; author and licence shown under each image; non-free files are excluded |

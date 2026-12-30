@@ -1,117 +1,100 @@
-# Forte EA — Encyclopedia Africa
+# Forte EA, Encyclopedia Africa & the World
 
-A fully static, searchable encyclopedia of African history, country by country —
-from deep antiquity through kingdoms and empires, religion, colonialism, slavery,
-independence, and modern government, to cultural flourishing. Built to center
-African voices and sources while staying honest about what is tradition, what is
-contested, and what is documented.
+A static, searchable encyclopedia of every country on Earth, with deep coverage of
+Africa. It opens with the whole world (flags, maps, key facts and current figures for
+250 countries and territories) and goes furthest on the 55 African Union members:
+nine historical lenses each, plus six extra chapters for ten featured countries,
+a timeline, a peoples and languages atlas, a kingdoms gallery and learning games.
 
-**55 entries** covering every AU member state (54 UN-recognized countries plus
-Western Sahara/SADR), organized into 5 regions, each with **9 historical lenses**
-plus a sources list.
+No build step, no framework, no server. Everything runs in the browser.
 
-## Status: Deep Research Pass Complete
+## What is inside
 
-Every one of the 55 entries has been researched and written in depth across all nine
-lenses — not surface-level summaries. That means named kingdoms and their founders
-(Mankon, Bafut, Nso/Ngonnso, Kaabu, Wassoulou, Kong, Jolof, Songhai's Askia dynasty,
-Great Zimbabwe's Mutapa and Ndebele successors, the Lozi Litunga line, and dozens
-more), specific colonial officers and incidents (Zintgraff's Grassfields campaigns,
-the Voulet-Chanoine expedition, Omar Mukhtar's decade of resistance, the Herero-Nama
-genocide, the Uganda Martyrs, the Isaaq genocide), documented slave routes and ports
-with named intermediaries (Bimbia, Bunce Island, Ouidah, Kaabu, Gorée), live
-restitution disputes (the Ngonnso' and Lefem sculptures), and named cultural
-traditions and festivals tied to real historical events.
+| Section | What it offers |
+|---|---|
+| **Home** | Search across everything, an interactive Africa and world map, featured countries, "Did you know?" facts |
+| **Africa** | The 55 in-depth entries by region, a regional map, live population projections |
+| **World** | Every country and territory grouped by continent and sub-region, with flags |
+| **Country pages** | Flag, locator map, key facts, neighbours, live leaders (Wikidata), a live overview and photo gallery (Wikipedia and Commons, credited), live World Bank figures with charts, the nine history lenses (Africa), six extra chapters (featured countries), linked peoples, kingdoms and timeline events, public holidays, sources |
+| **Atlas** | Colour the map by population, income, life expectancy, internet use, electricity, forest cover and more, with rankings |
+| **Timeline** | 148 moments from 7 million years ago to 2025, Africa at the centre with world context, filterable by theme and era |
+| **Peoples** | Six language families and 79 peoples, each linked to the countries where they live and shown on the map |
+| **Kingdoms** | 56 African states from Ancient Egypt and Kerma to the Zulu and Wassoulou, on a time-span chart and a map |
+| **Games** | Flag Master, Capital Quest, Map Hunter, Bigger or Smaller, Who Am I?, Timeline Order, Kingdom Quest, Peoples & Places, Good Neighbours, and a "Test yourself" quiz for every country. Africa, world or one continent |
+| **Almanac** | A sortable table of every country, with live World Bank columns |
+| **Compare** | Any two countries side by side, with overlaid trend charts |
 
-- **Stable material** (deep antiquity, kingdoms, colonial history, slavery, culture)
-  is built to hold up over time, each backed by real research rather than recycled
-  encyclopedia summaries.
-- **The Government & Independence lens moves fastest.** Coups, elections, and
-  transitions happen constantly across the continent — this reflects the best
-  available reporting as of mid-2026. Verify current officeholders independently
-  before treating any entry as current.
-- This remains a **living reference**. Corrections, additional named sources, and
-  further depth on any specific country or theme are always welcome — that's the
-  intended next step, not an afterthought.
+The ten featured countries, matching ForTe Economics' country reports, are Cameroon,
+Nigeria, Ghana, the DRC, Egypt, Tunisia, Kenya, Ethiopia, Zambia and South Africa. Each has
+extra chapters on peoples and languages; land, climate and wildlife; economy; food, music
+and daily life; notable people; and places to know.
+
+## Staying current
+
+- **Live panels** read the World Bank, Wikidata and Wikipedia directly from the visitor's
+  browser, cached for a day. If those services cannot be reached, the page still works and
+  says so.
+- **Bundled data** (country facts, map, flags, holidays) is rebuilt with one command; see
+  `tools/README.md`.
+- **Written content** lives in `data/*.js` as plain JavaScript objects.
 
 ## Running locally
 
-No build step. Just serve the folder statically:
-
 ```bash
+# from the repository root, so ../forte-soft.css resolves
 python3 -m http.server 8080
-# then open http://localhost:8080
+# then open http://localhost:8080/encyclopedia/
 ```
-
-Or open `index.html` directly in a browser (search and routing both work over
-`file://`, though some browsers restrict local `fetch`/`XHR` — a local server is
-the more reliable option for the Google Fonts import).
-
-## Deploying to GitHub Pages
-
-1. Create a new repository (or reuse an existing one) and push this folder's
-   contents to the root of the `main` branch.
-2. In the repo's **Settings → Pages**, set the source to "Deploy from a branch,"
-   branch `main`, folder `/ (root)`.
-3. Your site will be live at `https://<username>.github.io/<repo-name>/`
-   within a few minutes.
-
-No environment variables, API keys, or backend are required — everything runs
-client-side from the JSON-like data files in `/data`.
 
 ## Project structure
 
 ```
-index.html              — shell: loads fonts, styles, data, and the app
-style.css                — design system (colors, type, layout)
-app.js                    — rendering, routing (hash-based), and search
+index.html            shell: loads styles, data and scripts
+style.css             original design tokens
+atlas.css             components for maps, country pages, games and tables
+app.js                starts the app
+js/
+  core.js             data index, router, search, site shell
+  map.js              SVG map engine (world, Africa, locators, choropleths, quiz)
+  charts.js           line, bar and time-span charts
+  live.js             World Bank, Wikidata, Wikipedia and Commons loaders
+  views-home.js       home, Africa hub, world
+  views-country.js    country pages and compare
+  views-atlas.js      atlas and almanac
+  views-learn.js      timeline, peoples, kingdoms, sources
+  games.js            learning games
 data/
-  north-africa.js         — 8 countries
-  west-africa.js           — 15 countries
-  central-africa.js        — 9 countries
-  east-africa.js            — 14 countries
-  southern-africa.js        — 9 countries
+  north-africa.js … southern-africa.js   the nine history lenses, 55 countries
+  population.js       World Bank population baselines for Africa
+  featured.js         extra chapters for the ten featured countries
+  timeline.js         timeline events
+  peoples.js          language families and peoples
+  kingdoms.js         kingdoms and empires
+  world.js            facts for 250 countries and territories (generated)
+  geo.js              projected map paths (generated)
+  holidays.js         public holidays for the coming year (generated)
+flags/                one SVG flag per country (generated)
+tools/                the data builder
+SOURCES.md            sources and licences
 ```
 
-Each country is a plain JS object pushed into `window.FORTE_DATA`:
+## Adding or deepening content
 
-```js
-{
-  id: "kenya", name: "Kenya", region: "East Africa", capital: "Nairobi",
-  independence: "1963, from Britain",
-  sections: {
-    origins: [ "…", "…" ],
-    biblical: [ "…", "…" ],
-    ancient: [ "…" ],
-    kingdoms: [ "…" ],
-    religion: [ "…" ],
-    colonial: [ "…" ],
-    slavery: [ "…" ],
-    government: [ "…" ],
-    culture: [ "…" ],
-    sources: [ "…" ]
-  }
-}
-```
+- **History lenses:** find the country in `data/<region>.js` and extend its arrays.
+- **Extra chapters:** add a country id to `data/featured.js` with any of `peoples`, `land`,
+  `economy`, `daily`, `figures`, `places`, `facts`. It appears on the country page and in search.
+- **Timeline, peoples, kingdoms:** add objects to the matching file. Country ids in `where`
+  link them to country pages, the map and the games automatically.
 
-To deepen any country, find its file by region, locate the object by `id`, and
-extend the relevant array(s). No other file needs to change — search and
-rendering pick up new content automatically.
+Country ids are the existing African ids (for example `cameroon`, `drc`, `cote-divoire`) and
+lower-case names elsewhere (for example `france`, `united-states`, `south-korea`).
 
 ## A note on the Biblical & Genealogical Traditions lens
 
-Every entry includes this as its own dedicated section, per the brief. It is
-written deliberately as **received religious and interpretive tradition**
-alongside each society's own indigenous origin account — not as verified
-history. Genesis 10 (the "Table of Nations") names only a few Africa-associated
-figures directly (Mizraim/Egypt, Cush/Nubia, Put, and Canaan via Phoenician
-Carthage); later traditions extended "Hamitic" framing much further across the
-continent, including, in the 19th and 20th centuries, in ways that were used to
-construct racial hierarchies justifying colonization and slavery. Entries name
-that history where relevant rather than passing over it.
+Every African entry includes this as its own section. It is written as **received religious
+and interpretive tradition** alongside each society's own origin accounts, not as verified
+history, and names the misuse of "Hamitic" ideas in colonial racial theories where relevant.
 
-## Corrections and deepening
+## Corrections
 
-This is a living reference. If something is wrong, incomplete, or you want a
-specific country or theme deepened next, that's the intended next step —
-just ask.
+This is a living reference. Corrections with a source are always welcome.

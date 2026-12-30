@@ -1,0 +1,16 @@
+{
+  "name": "forte-ea-data-builder",
+  "private": true,
+  "type": "module",
+  "description": "Regenerates the open datasets bundled with Forte EA",
+  "scripts": { "build": "node build-data.mjs" },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "date-holidays": "^3.40.1",
+    "flag-icons": "^7.10.0",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
+  }
+}

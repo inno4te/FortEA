@@ -3,28 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Forte EA — Encyclopedia Africa</title>
-<meta name="description" content="Forte EA: a country-by-country encyclopedia of African history, from deep antiquity to the present — kingdoms, empires, religion, colonialism, slavery, independence, and cultural flourishing.">
-
-
+<title>Forte EA, Encyclopedia Africa &amp; the World</title>
+<meta name="description" content="Forte EA: a living encyclopedia of every country on Earth, with flags, maps, live figures and learning games, and deep coverage of Africa: kingdoms, peoples, languages, faith, colonial history, independence and culture.">
 <link rel="stylesheet" href="style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../forte-soft.css">
+<link rel="stylesheet" href="atlas.css">
 </head>
 <body>
 
-<div id="app"></div>
+<div id="app"><p style="padding:40px;text-align:center">Loading the encyclopedia…</p></div>
 
-<!-- Regional data — each pushes into window.FORTE_DATA -->
+<!-- In-depth African entries: each pushes into window.FORTE_DATA -->
 <script src="data/population.js"></script>
 <script src="data/north-africa.js"></script>
 <script src="data/west-africa.js"></script>
 <script src="data/central-africa.js"></script>
 <script src="data/east-africa.js"></script>
 <script src="data/southern-africa.js"></script>
+<!-- Extra chapters, timeline, peoples and kingdoms -->
+<script src="data/featured.js"></script>
+<script src="data/timeline.js"></script>
+<script src="data/peoples.js"></script>
+<script src="data/kingdoms.js"></script>
+<!-- Open datasets, rebuilt by tools/build-data.mjs -->
+<script src="data/world.js"></script>
+<script src="data/geo.js"></script>
+<script src="data/holidays.js"></script>
 
+<script src="js/map.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/live.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views-home.js"></script>
+<script src="js/views-country.js"></script>
+<script src="js/views-atlas.js"></script>
+<script src="js/views-learn.js"></script>
+<script src="js/games.js"></script>
 <script src="app.js"></script>
 <script src="../forte-soft.js"></script>
 </body>
